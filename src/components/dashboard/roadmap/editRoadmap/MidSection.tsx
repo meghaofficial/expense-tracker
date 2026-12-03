@@ -2,18 +2,19 @@ import { type Dispatch, type SetStateAction } from "react";
 import RoadmapTree from "./RoadmapTree";
 import { Icon } from "@iconify/react";
 import { states } from "../roadmap.utils";
-import type { RoadmapResponseI } from "../roadmap.types";
+import type { RoadmapNodeI, RoadmapResponseI } from "../roadmap.types";
 import { statusDotStyles, statusStyles } from "../../../../css";
+import { roadmapNodeDefault } from "../roadmap.defaults";
 
 const MidSection = ({
-  setActiveNodeID,
-  activeNodeID,
+  setActiveNode,
+  activeNode,
   isSidebarOpen,
   setFormStates,
   roadmapData,
 }: {
-  setActiveNodeID: Dispatch<SetStateAction<string>>;
-  activeNodeID: string;
+  setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
+  activeNode: RoadmapNodeI;
   isSidebarOpen: boolean;
   setFormStates: Dispatch<SetStateAction<string>>;
   roadmapData: RoadmapResponseI | null;
@@ -62,7 +63,7 @@ const MidSection = ({
                 <button
                   className="flex items-center gap-1 py-1 rounded-lg text-sm font-medium text-white/50 cursor-pointer transition-all"
                   onClick={() => {
-                    setActiveNodeID("");
+                    setActiveNode(roadmapNodeDefault);
                     setFormStates(states[2]);
                   }}
                   title="Edit"
@@ -135,8 +136,8 @@ const MidSection = ({
       {/* Roadmap Tree */}
       <RoadmapTree
         nodes={roadmapData?.nodes ?? []}
-        activeNodeID={activeNodeID}
-        setActiveNodeID={setActiveNodeID}
+        activeNode={activeNode}
+        setActiveNode={setActiveNode}
         setFormStates={setFormStates}
       />
     </div>

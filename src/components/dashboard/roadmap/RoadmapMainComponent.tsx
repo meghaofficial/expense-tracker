@@ -172,6 +172,7 @@ const RoadmapMainComponent = () => {
                         onClick={() => {
                           setOpenMenuId(null);
                           navigate(`/roadmap/${roadmap._id}/edit`);
+                          setIsSidebarOpen(false);
                         }}
                         className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-200 hover:bg-white/10 transition-colors"
                       >

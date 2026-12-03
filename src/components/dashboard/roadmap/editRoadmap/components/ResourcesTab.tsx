@@ -1,0 +1,179 @@
+import { useState } from "react";
+import { ExternalLink, FileText, Plus, Trash2 } from "lucide-react";
+import { inputClasses } from "./../../roadmap.constants";
+import type { NodeTabProps } from "./../../roadmap.types";
+import SaveButton from "./SaveButton";
+
+const generateResourceName = (url: string) => {
+  try {
+    const parsedUrl = new URL(url);
+
+    // Last meaningful URL segment, or the hostname if there is no path
+    const path = parsedUrl.pathname.split("/").filter(Boolean).pop();
+
+    let name = path
+      ? decodeURIComponent(path)
+      : parsedUrl.hostname.replace(/^www\./, "").split(".")[0];
+
+    // Remove file extension
+    name = name.replace(/\.[^/.]+$/, "");
+
+    // Slug -> readable title
+    return name
+      .replace(/[-_]/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  } catch {
+    return "";
+  }
+};
+
+const ResourcesTab = ({ node, onChange, onSave }: NodeTabProps) => {
+  const [newResource, setNewResource] = useState({ link_title: "", url: "" });
+
+  const resources = node.resources;
+  const canAdd = newResource.link_title.trim() && newResource.url.trim();
+
+  const handleUrlChange = (url: string) => {
+    setNewResource({
+      url,
+      link_title: url.trim() ? generateResourceName(url.trim()) : "",
+    });
+  };
+
+  const handleAdd = () => {
+    if (!canAdd) return;
+
+    try {
+      const parsedUrl = new URL(newResource.url.trim());
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) return;
+
+      // Temporary client-side _id; swap it for the server-generated one after saving.
+      onChange({
+        resources: [
+          ...resources,
+          {
+            _id: crypto.randomUUID(),
+            link_title: newResource.link_title.trim(),
+            url: parsedUrl.href,
+          },
+        ],
+      });
+      setNewResource({ link_title: "", url: "" });
+    } catch {
+      return;
+    }
+  };
+
+  const handleDelete = (resourceID: string) => {
+    onChange({
+      resources: resources.filter((item) => item._id !== resourceID),
+    });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <h3 className="text-sm font-semibold">Learning Resources</h3>
+        <p className="text-[11px] text-gray-400 mt-1">
+          Useful links and references for this milestone.
+        </p>
+      </div>
+
+      {/* Add (above the list) */}
+      <div className="p-3 rounded-lg bg-[#191a24] border border-white/10 space-y-3">
+        <p className="text-xs font-medium text-gray-300">Add New Resource</p>
+
+        <div>
+          <label className="text-[11px] text-gray-400 mb-1.5 block">
+            Paste Resource URL
+          </label>
+          <input
+            type="url"
+            value={newResource.url}
+            onChange={(e) => handleUrlChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleAdd();
+            }}
+            placeholder="https://example.com/learn"
+            className={inputClasses}
+          />
+        </div>
+
+        <div>
+          <label className="text-[11px] text-gray-400 mb-1.5 block">
+            Resource Name
+          </label>
+          <input
+            type="text"
+            value={newResource.link_title}
+            onChange={(e) =>
+              setNewResource((prev) => ({
+                ...prev,
+                link_title: e.target.value,
+              }))
+            }
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleAdd();
+            }}
+            placeholder="Resource name"
+            className={inputClasses}
+          />
+          <p className="text-[10px] text-gray-500 mt-1">
+            Automatically generated from URL. You can edit it.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={!canAdd}
+          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-violet-400/40 text-xs text-violet-300 hover:bg-violet-500/10 disabled:opacity-40 transition"
+        >
+          <Plus size={14} />
+          Add Resource
+        </button>
+      </div>
+
+      {/* List */}
+      {resources.map((resource) => (
+        <div
+          key={resource._id}
+          className="flex items-center gap-3 p-2.5 rounded-lg bg-[#191a24] border border-white/10 group"
+        >
+          <FileText size={17} className="text-violet-400 shrink-0" />
+
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-gray-200 truncate">
+              {resource.link_title}
+            </p>
+            <p className="text-[10px] text-gray-500 truncate mt-1">
+              {resource.url}
+            </p>
+          </div>
+
+          <a
+            href={resource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open resource"
+            className="text-gray-500 hover:text-violet-400 transition"
+          >
+            <ExternalLink size={15} />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => handleDelete(resource._id)}
+            className="text-gray-500 hover:text-red-400 transition"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      ))}
+
+      <SaveButton onClick={onSave} />
+    </div>
+  );
+};
+
+export default ResourcesTab;

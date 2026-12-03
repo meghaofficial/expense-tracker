@@ -12,13 +12,13 @@ import { getNodeStyles, states } from "../roadmap.utils";
 
 const RoadmapTree = ({
   nodes,
-  activeNodeID,
-  setActiveNodeID,
+  activeNode,
+  setActiveNode,
   setFormStates,
 }: {
   nodes: RoadmapNodeI[];
-  activeNodeID: string;
-  setActiveNodeID: Dispatch<SetStateAction<string>>;
+  activeNode: RoadmapNodeI;
+  setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   setFormStates: Dispatch<SetStateAction<string>>;
 }) => {
   const getNodeStatus = (progress: any) => {
@@ -134,7 +134,7 @@ const RoadmapTree = ({
 
                 const isDraggable = canDragNode(status);
                 const isDragging = draggedNodeID === node?._id;
-                const isActive = activeNodeID === node?._id;
+                const isActive = activeNode._id === node?._id;
 
                 const Icon = BookOpen;
 
@@ -168,7 +168,7 @@ const RoadmapTree = ({
                             : `${styles.border} ${styles.glow} hover:border-violet-400/60`
                         }
                       `}
-                          onClick={() => setActiveNodeID(node?._id)}
+                          onClick={() => setActiveNode(node)}
                         >
                           {/* Drag Handle */}
                           <button
