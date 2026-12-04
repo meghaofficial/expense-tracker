@@ -57,8 +57,24 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
         )}
       </div>
       <div className="w-[35%]">
-        {formStates === states[0] && <EditNodeForm node={roadmapNodeDefault} />}
-        {formStates === states[1] && <EditNodeForm node={activeNode} />}
+        {formStates === states[0] && (
+          <EditNodeForm
+            node={roadmapNodeDefault}
+            order={
+              activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
+            }
+            setRoadmapData={setRoadmapData}
+          />
+        )}
+        {formStates === states[1] && (
+          <EditNodeForm
+            node={activeNode}
+            order={
+              activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
+            }
+            setRoadmapData={setRoadmapData}
+          />
+        )}
         {formStates === states[2] && <EditRoadmapForm />}
       </div>
     </div>

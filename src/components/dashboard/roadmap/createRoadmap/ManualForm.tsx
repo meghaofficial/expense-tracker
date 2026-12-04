@@ -5,6 +5,7 @@ import type { IconAsset, RoadmapI } from "../roadmap.types";
 import RoadmapIconPicker from "./RoadmapIconPicker";
 import { axiosPrivate } from "../../../../api/axios";
 import CircleLoader from "../../../loaders/CircleLoader";
+import { roadmapDetailsDefault } from "../roadmap.defaults";
 
 const ManualForm = ({ getRoadmaps }: { getRoadmaps: () => void }) => {
   const navigate = useNavigate();
@@ -14,13 +15,7 @@ const ManualForm = ({ getRoadmaps }: { getRoadmaps: () => void }) => {
   const selectClasses =
     "w-full appearance-none bg-[#191923] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-200 outline-none hover:border-violet-400/40 focus:border-violet-400 transition-all cursor-pointer";
 
-  const [formData, setFormData] = useState<RoadmapI>({
-    name: "",
-    description: "",
-    icon: { value: "lucide:code-2", icon_type: "icon" },
-    category: "",
-    expected_completion_time: { value: 90, unit: "days" },
-  });
+  const [formData, setFormData] = useState<RoadmapI>(roadmapDetailsDefault);
 
   const handleChange = (key: keyof RoadmapI, value: any) => {
     if (key === "icon") {
@@ -90,13 +85,7 @@ const ManualForm = ({ getRoadmaps }: { getRoadmaps: () => void }) => {
       const response = await axiosPrivate.post("/api/roadmap", payload);
 
       if (response.data.success) {
-        setFormData({
-          name: "",
-          description: "",
-          icon: { value: "lucide:code-2", icon_type: "icon" },
-          category: "",
-          expected_completion_time: { value: 90, unit: "days" },
-        });
+        setFormData(roadmapDetailsDefault);
 
         await getRoadmaps();
 
@@ -120,8 +109,6 @@ const ManualForm = ({ getRoadmaps }: { getRoadmaps: () => void }) => {
       icon_type: selectedIcon?.type,
     });
   }, [selectedIcon]);
-
-  console.log("formdata", formData);
 
   return (
     <div className="pb-5">

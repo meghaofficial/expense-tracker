@@ -1,4 +1,13 @@
-import type { DurationUnit, RoadmapIconType } from "./roadmap.types";
+import type { DurationUnit, RoadmapI, RoadmapIconType } from "./roadmap.types";
+
+export const roadmapDetailsDefault: RoadmapI = {
+  name: "",
+  description: "",
+  icon: { value: "lucide:code-2", icon_type: "icon" },
+  category: "",
+  expected_completion_time: { value: 90, unit: "days" },
+  nodes: [],
+};
 
 export const roadmapNodeDefault = {
   _id: "", // temporary; replaced by the server's id after saving

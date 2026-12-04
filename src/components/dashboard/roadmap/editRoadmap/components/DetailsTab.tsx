@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { ChevronDown, Layers } from "lucide-react";
-import type { NodeTabProps } from "../../roadmap.types";
+import type {
+  NodeTabProps,
+  RoadmapNodeI,
+  RoadmapResponseI,
+} from "../../roadmap.types";
 import {
   accentColors,
   DEFAULT_ACCENT,
@@ -9,13 +13,81 @@ import {
   labelClasses,
 } from "../../roadmap.constants";
 import SaveButton from "./SaveButton";
+import { useParams } from "react-router-dom";
+import { createRoadmapNodeAPI } from "../../roadmap.api";
+import { roadmapNodeDefault } from "../../roadmap.defaults";
 
-const DetailsTab = ({ node, onChange, onSave }: NodeTabProps) => {
+const DetailsTab = ({
+  node,
+  onChange,
+  onSave,
+  order,
+  setRoadmapData,
+  setNode,
+}: NodeTabProps & {
+  order: number;
+  setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
+  setNode: Dispatch<SetStateAction<RoadmapNodeI>>;
+}) => {
   const [showIconPicker, setShowIconPicker] = useState(false);
+  const { id } = useParams();
+
+  const [loading, setLoading] = useState(false);
 
   const accent = node.accent_color || DEFAULT_ACCENT;
   const SelectedIcon =
     iconOptions.find((item) => item.name === node.icon?.value)?.icon || Layers;
+
+  const handleNodeCreated = (newNode: RoadmapNodeI) => {
+    setRoadmapData((prev) => {
+      if (!prev) return prev;
+
+      const shifted = prev.nodes
+        .filter((n) => n._id !== newNode._id) // guard against duplicates
+        .map((n) =>
+          n.order >= newNode.order ? { ...n, order: n.order + 1 } : n,
+        );
+
+      return {
+        ...prev,
+        nodes: [...shifted, newNode].sort((a, b) => a.order - b.order),
+      };
+    });
+  };
+
+  const handleCreateNode = async () => {
+    if (!id) return;
+    setLoading(true);
+    try {
+      const response = await createRoadmapNodeAPI({
+        roadmapID: id,
+        title: node.title,
+        description: node.description,
+        accent_color: node.accent_color,
+        icon: {
+          value: node.icon.value,
+          icon_type: "icon",
+        },
+        order,
+      });
+
+      const data = response?.data;
+
+      if (response.success) {
+        handleNodeCreated(data); // json.data is the new node from your controller
+        setNode(roadmapNodeDefault);
+      }
+
+      console.log(response);
+
+      // Update your roadmap nodes state
+      // setNodes((prev) => [...prev, response.data]);
+    } catch (error) {
+      console.error("Failed to create node:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -132,7 +204,7 @@ const DetailsTab = ({ node, onChange, onSave }: NodeTabProps) => {
         </div>
       </div>
 
-      <SaveButton onClick={onSave} />
+      <SaveButton onClick={handleCreateNode} loading={loading} />
     </div>
   );
 };

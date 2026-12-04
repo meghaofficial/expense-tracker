@@ -81,6 +81,8 @@ const RoadmapTree = ({
     // onReorderNodes?.(orderedNodes);
   };
 
+  // console.log("nodes", nodes);
+
   return (
     <div>
       {nodes.length <= 0 ? (
@@ -125,11 +127,10 @@ const RoadmapTree = ({
               className="relative z-10 flex flex-col gap-5 list-none p-0 m-0"
             >
               {orderedNodes.map((node: RoadmapNodeI, index) => {
-                const progress = index === 0 ? 100 : index === 1 ? 50 : 0;
+                // const progress = index === 0 ? 100 : index === 1 ? 50 : 0;
+                const progress = node.task.length === 0 ? 0 : 100;
                 const status = getNodeStatus(progress);
                 const styles = getNodeStyles(status);
-
-                // const isLeft = nodeSides.get(node.node_id) ?? true;
                 const isLeft = index % 2 === 0;
 
                 const isDraggable = canDragNode(status);
