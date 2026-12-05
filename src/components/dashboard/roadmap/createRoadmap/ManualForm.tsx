@@ -6,14 +6,12 @@ import RoadmapIconPicker from "./RoadmapIconPicker";
 import { axiosPrivate } from "../../../../api/axios";
 import CircleLoader from "../../../loaders/CircleLoader";
 import { roadmapDetailsDefault } from "../roadmap.defaults";
+import { selectClasses } from "../roadmap.utils";
 
 const ManualForm = ({ getRoadmaps }: { getRoadmaps: () => void }) => {
   const navigate = useNavigate();
   const [selectedIcon, setSelectedIcon] = useState<IconAsset | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const selectClasses =
-    "w-full appearance-none bg-[#191923] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-200 outline-none hover:border-violet-400/40 focus:border-violet-400 transition-all cursor-pointer";
 
   const [formData, setFormData] = useState<RoadmapI>(roadmapDetailsDefault);
 

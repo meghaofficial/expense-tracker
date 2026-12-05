@@ -110,7 +110,10 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
           />
         )}
         {formStates === states[2] && (
-          <EditRoadmapForm initialData={initialData} />
+          <EditRoadmapForm
+            initialData={initialData}
+            getRoadmapDetails={getRoadmapDetails}
+          />
         )}
       </div>
     </div>

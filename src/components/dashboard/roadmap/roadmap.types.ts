@@ -1,9 +1,9 @@
 export type RoadmapIconType = "url" | "upload" | "icon";
 
 export type IconAsset = {
-  id: string;
-  name: string;
-  type: RoadmapIconType;
+  id?: string;
+  name?: string;
+  type?: RoadmapIconType;
   icon?: string;
   src?: string;
   file?: File;
