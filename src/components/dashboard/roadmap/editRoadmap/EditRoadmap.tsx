@@ -9,6 +9,7 @@ import {
   type RoadmapNodeI,
   type GetRoadmapResponseI,
   type RoadmapResponseI,
+  type RoadmapI,
 } from "../roadmap.types";
 import { roadmapNodeDefault } from "../roadmap.defaults";
 
@@ -16,9 +17,26 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
   const { id } = useParams();
   const [activeNode, setActiveNode] =
     useState<RoadmapNodeI>(roadmapNodeDefault);
-  const [formStates, setFormStates] = useState<string>(states[0]);
+  const [formStates, setFormStates] = useState<string>(states[2]);
   const [roadmapData, setRoadmapData] = useState<RoadmapResponseI | null>(null);
   const [loading, setLoading] = useState(false);
+  const [initialData, setInitialData] = useState<
+    Pick<
+      RoadmapI,
+      | "_id"
+      | "name"
+      | "description"
+      | "icon"
+      | "category"
+      | "expected_completion_time"
+    >
+  >({
+    name: "",
+    description: "",
+    icon: { value: "lucide:code-2", icon_type: "icon" },
+    category: "",
+    expected_completion_time: { value: 90, unit: "days" },
+  });
 
   const getRoadmapDetails = async () => {
     if (!id) return;
@@ -29,6 +47,22 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
       );
       if (response.data.success) {
         setRoadmapData(response?.data?.data);
+        const {
+          _id,
+          name,
+          description,
+          icon,
+          category,
+          expected_completion_time,
+        } = response.data.data;
+        setInitialData({
+          _id,
+          name,
+          description,
+          icon,
+          category,
+          expected_completion_time,
+        });
       }
     } catch (error) {
       console.error(error);
@@ -75,7 +109,9 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
             setRoadmapData={setRoadmapData}
           />
         )}
-        {formStates === states[2] && <EditRoadmapForm />}
+        {formStates === states[2] && (
+          <EditRoadmapForm initialData={initialData} />
+        )}
       </div>
     </div>
   );

@@ -6,7 +6,8 @@ import {
   inputClasses,
   labelClasses,
 } from "../roadmap.utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { RoadmapI } from "../roadmap.types";
 
 type RoadmapFormData = {
   title: string;
@@ -16,13 +17,25 @@ type RoadmapFormData = {
   category: string;
 };
 
-const EditRoadmapForm = () => {
+const EditRoadmapForm = ({
+  initialData,
+}: {
+  initialData: Pick<
+    RoadmapI,
+    | "_id"
+    | "name"
+    | "description"
+    | "icon"
+    | "category"
+    | "expected_completion_time"
+  >;
+}) => {
   const [formData, setFormData] = useState<RoadmapFormData>({
-    title: "Data Manipulation",
-    description: "Work with NumPy and Pandas to manipulate and analyze data.",
+    title: initialData.name,
+    description: initialData.description,
     icon: "Database",
     expectedDuration: "2 Months",
-    category: "Data Science",
+    category: initialData.category,
   });
   const [showIconDropdown, setShowIconDropdown] = useState(false);
   const selectedIcon =

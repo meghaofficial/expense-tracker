@@ -5,7 +5,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { Zap, BookOpen, Check, GripVertical, Plus } from "lucide-react";
+import { Zap, BookOpen, Check, GripVertical, Plus, Flag } from "lucide-react";
 import { motion, Reorder, useDragControls } from "framer-motion";
 import type { RoadmapNodeI } from "../roadmap.types";
 import { getNodeStyles, states } from "../roadmap.utils";
@@ -81,8 +81,6 @@ const RoadmapTree = ({
     // onReorderNodes?.(orderedNodes);
   };
 
-  // console.log("nodes", nodes);
-
   return (
     <div>
       {nodes.length <= 0 ? (
@@ -109,12 +107,12 @@ const RoadmapTree = ({
 
           <div className="relative max-w-5xl mx-auto">
             {/* START */}
-            {/* <div className="flex justify-center relative z-20 mb-5">
-          <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white shadow-[0_0_12px_rgba(139,92,246,0.2)]">
-            <span className="text-violet-300">▶</span>
-            START
-          </div>
-        </div> */}
+            <div className="flex justify-center relative z-20 mb-5">
+              <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white shadow-[0_0_12px_rgba(139,92,246,0.2)]">
+                <span className="text-violet-300">▶</span>
+                START
+              </div>
+            </div>
 
             {/* Central Line */}
             <div className="absolute left-1/2 top-4 bottom-5 w-0.5 -translate-x-1/2 bg-linear-to-b from-violet-500 via-violet-400/60 to-violet-600 z-0" />
@@ -295,12 +293,12 @@ const RoadmapTree = ({
             </Reorder.Group>
 
             {/* FINISH */}
-            {/* <div className="relative z-20 flex justify-center mt-6">
-          <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white shadow-[0_0_12px_rgba(139,92,246,0.2)]">
-            <Flag size={13} className="text-violet-400" />
-            FINISH
-          </div>
-        </div> */}
+            <div className="relative z-20 flex justify-center mt-6">
+              <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white shadow-[0_0_12px_rgba(139,92,246,0.2)]">
+                <Flag size={13} className="text-violet-400" />
+                FINISH
+              </div>
+            </div>
           </div>
         </div>
       )}

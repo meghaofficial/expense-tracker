@@ -142,10 +142,13 @@ const RoadmapMainComponent = () => {
                     {roadmap.name}
                   </h3>
 
-                  {/* <p className="text-[10px] text-gray-400 mt-px">
-                    {roadmap.completed_tasks}/{roadmap.total_tasks} tasks
-                    completed
-                  </p> */}
+                  <p
+                    className={`text-[10px] ${roadmap.nodes_count === 0 ? "text-gray-500" : "text-violet-200"} mt-px`}
+                  >
+                    {roadmap.nodes_count === 0
+                      ? "Empty"
+                      : `${roadmap.nodes_count} Topics`}
+                  </p>
                 </div>
 
                 {/* MORE OPTIONS */}
@@ -197,15 +200,20 @@ const RoadmapMainComponent = () => {
           </div>
 
           {/* CREATE ROADMAP BUTTON */}
-          <div className="p-3 shrink-0 border-t border-white/10">
-            <button
-              onClick={() => navigate("/roadmap")}
-              className="flex items-center cursor-pointer w-full justify-center gap-2 px-5 py-2 rounded-xl text-sm font-medium text-white bg-linear-to-b from-[#29243e] to-[#171525] border border-violet-400/80 transition-all duration-200"
-            >
-              <Plus size={15} />
-              <span className="text-[13px]">Create Roadmap</span>
-            </button>
-          </div>
+          {activeRoadmap && (
+            <div className="p-3 shrink-0 border-t border-white/10">
+              <button
+                onClick={() => {
+                  setActiveRoadmap("");
+                  navigate("/roadmap");
+                }}
+                className="flex items-center cursor-pointer w-full justify-center gap-2 px-5 py-2 rounded-xl text-sm font-medium text-white bg-linear-to-b from-[#29243e] to-[#171525] border border-violet-400/80 transition-all duration-200"
+              >
+                <Plus size={15} />
+                <span className="text-[13px]">Create Roadmap</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
