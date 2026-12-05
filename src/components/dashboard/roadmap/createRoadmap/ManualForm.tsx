@@ -10,7 +10,12 @@ import { selectClasses } from "../roadmap.utils";
 
 const ManualForm = ({ getRoadmaps }: { getRoadmaps: () => void }) => {
   const navigate = useNavigate();
-  const [selectedIcon, setSelectedIcon] = useState<IconAsset | null>(null);
+  const [selectedIcon, setSelectedIcon] = useState<IconAsset | null>({
+    icon: "tabler:code",
+    id: "tabler:code",
+    name: "Code",
+    type: "icon",
+  });
   const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState<RoadmapI>(roadmapDetailsDefault);

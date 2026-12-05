@@ -23,6 +23,9 @@ const RoadmapMainComponent = () => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [roadmapList, setRoadmapList] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [deletingID, setDeletingID] = useState<string>("");
+  const [showAddRoadmapBtn, setShowAddRoadmapBtn] = useState(false);
 
   useEffect(() => {
     if (params?.id) {
@@ -51,6 +54,7 @@ const RoadmapMainComponent = () => {
   }, []);
 
   const getRoadmaps = async () => {
+    setLoading(true);
     try {
       const response = await axiosPrivate.get("/api/roadmap");
       if (response.data.success) {
@@ -58,12 +62,44 @@ const RoadmapMainComponent = () => {
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    const shouldDelete = confirm(
+      `Are you sure you want to delete this roapmap ${name}`,
+    );
+    if (!shouldDelete) return;
+    setDeletingID(id);
+    try {
+      const response = await axiosPrivate.delete(`/api/roadmap/${id}`);
+
+      setOpenMenuId(null);
+
+      if (response.data.success) {
+        navigate("/roadmap");
+        await getRoadmaps();
+      }
+    } catch (error) {
+      console.error("Delete roadmap error:", error);
+    } finally {
+      setDeletingID("");
     }
   };
 
   useEffect(() => {
     getRoadmaps();
   }, []);
+
+  useEffect(() => {
+    if (location.pathname === "/roadmap") {
+      setShowAddRoadmapBtn(false);
+    } else {
+      setShowAddRoadmapBtn(true);
+    }
+  }, [location.pathname]);
 
   return (
     <div className="w-full flex relative overflow-hidden">
@@ -103,104 +139,126 @@ const RoadmapMainComponent = () => {
 
           {/* ROADMAP LIST */}
           <div className="flex-1 min-h-0 flex flex-col overflow-y-auto">
-            {roadmapList.map((roadmap: any) => (
-              <div
-                onClick={() => navigate(`/roadmap/${roadmap._id}`)}
-                key={roadmap._id}
-                className={`group flex items-center gap-3 py-2.5 px-2 ps-4 border-b border-white/10 ${
-                  roadmap._id === activeRoadmap ? "bg-white/4" : ""
-                } hover:bg-white/3 transition-all cursor-pointer`}
-              >
-                {/* ROADMAP ICON */}
-                <div
-                  className={`w-7 h-7 shrink-0 rounded-lg ${
-                    roadmap._id === activeRoadmap
-                      ? "border-violet-500 bg-violet-500/10"
-                      : "border-violet-400/10 bg-violet-500/15"
-                  } border flex items-center justify-center overflow-hidden`}
-                >
-                  {roadmap.icon.icon_type === "url" ||
-                  roadmap.icon.icon_type === "upload" ? (
-                    <img
-                      src={roadmap.icon.value}
-                      className="w-4 h-4 object-contain"
-                    />
-                  ) : (
-                    <Icon icon={roadmap.icon.value} width={24} height={24} />
-                  )}
-                </div>
-
-                {/* ROADMAP DETAILS */}
-                <div className="flex-1 min-w-0">
-                  <h3
-                    className={`text-[11px] font-semibold ${
-                      roadmap._id === activeRoadmap
-                        ? "text-violet-300"
-                        : "text-gray-100"
-                    } truncate`}
+            {loading ? (
+              <>
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="bg-white/2 animate-pulse h-14 border-b border-white/10"
+                  ></div>
+                ))}
+              </>
+            ) : (
+              <>
+                {roadmapList.map((roadmap: any) => (
+                  <div
+                    onClick={() => navigate(`/roadmap/${roadmap._id}`)}
+                    key={roadmap._id}
+                    className={`group flex items-center gap-3 py-2.5 px-2 ps-4 relative border-b border-white/10 ${
+                      roadmap._id === activeRoadmap ? "bg-white/4" : ""
+                    } hover:bg-white/3 transition-all cursor-pointer`}
                   >
-                    {roadmap.name}
-                  </h3>
-
-                  <p
-                    className={`text-[10px] ${roadmap.nodes_count === 0 ? "text-gray-500" : "text-violet-200"} mt-px`}
-                  >
-                    {roadmap.nodes_count === 0
-                      ? "Empty"
-                      : `${roadmap.nodes_count} Topics`}
-                  </p>
-                </div>
-
-                {/* MORE OPTIONS */}
-                <div className="relative">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenMenuId(
-                        openMenuId === roadmap._id ? null : roadmap._id,
-                      );
-                    }}
-                    className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
-                  >
-                    <MoreVertical size={18} />
-                  </button>
-
-                  {/* DROPDOWN MENU */}
-                  {openMenuId === roadmap._id && (
+                    {deletingID === roadmap._id && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute inset-0 z-10 bg-black/70 cursor-not-allowed"
+                      />
+                    )}
+                    {/* ROADMAP ICON */}
                     <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="absolute right-0 top-full mt-1 w-36 bg-[#1b1c27] border border-white/10 rounded-lg shadow-xl z-50 py-1"
+                      className={`w-7 h-7 shrink-0 rounded-lg ${
+                        roadmap._id === activeRoadmap
+                          ? "border-violet-500 bg-violet-500/10"
+                          : "border-violet-400/10 bg-violet-500/15"
+                      } border flex items-center justify-center overflow-hidden`}
                     >
-                      <button
-                        onClick={() => {
-                          setOpenMenuId(null);
-                          navigate(`/roadmap/${roadmap._id}/edit`);
-                        }}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-200 hover:bg-white/10 transition-colors"
+                      {roadmap.icon.icon_type === "url" ||
+                      roadmap.icon.icon_type === "upload" ? (
+                        <img
+                          src={roadmap.icon.value}
+                          className="object-contain"
+                        />
+                      ) : (
+                        <Icon
+                          icon={roadmap.icon.value}
+                          width={24}
+                          height={24}
+                        />
+                      )}
+                    </div>
+
+                    {/* ROADMAP DETAILS */}
+                    <div className="flex-1 min-w-0">
+                      <h3
+                        className={`text-[11px] font-semibold ${
+                          roadmap._id === activeRoadmap
+                            ? "text-violet-300"
+                            : "text-gray-100"
+                        } truncate`}
                       >
-                        <Pencil size={14} />
-                        Edit
+                        {roadmap.name}
+                      </h3>
+
+                      <p
+                        className={`text-[10px] ${roadmap.nodes_count === 0 ? "text-gray-500" : "text-violet-200"} mt-px`}
+                      >
+                        {roadmap.nodes_count === 0
+                          ? "Empty"
+                          : `${roadmap.nodes_count === 1 ? `${roadmap.nodes_count} Topic` : `${roadmap.nodes_count} Topics`}`}
+                      </p>
+                    </div>
+
+                    {/* MORE OPTIONS */}
+                    <div className="relative">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenMenuId(
+                            openMenuId === roadmap._id ? null : roadmap._id,
+                          );
+                        }}
+                        className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
+                      >
+                        <MoreVertical size={18} />
                       </button>
 
-                      <button
-                        onClick={() => {
-                          setOpenMenuId(null);
-                          console.log("Delete:", roadmap._id);
-                        }}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 transition-colors"
-                      >
-                        <Trash2 size={14} />
-                        Delete
-                      </button>
+                      {/* DROPDOWN MENU */}
+                      {openMenuId === roadmap._id && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-0 top-full mt-1 w-36 bg-[#1b1c27] border border-white/10 rounded-lg shadow-xl z-50 py-1"
+                        >
+                          <button
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              navigate(`/roadmap/${roadmap._id}/edit`);
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-200 hover:bg-white/10 transition-colors"
+                          >
+                            <Pencil size={14} />
+                            Edit
+                          </button>
+
+                          <button
+                            onClick={async () => {
+                              await handleDelete(roadmap._id, roadmap.name);
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 transition-colors"
+                          >
+                            <Trash2 size={14} />
+                            Delete
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              </div>
-            ))}
+                  </div>
+                ))}
+              </>
+            )}
           </div>
 
           {/* CREATE ROADMAP BUTTON */}
-          {activeRoadmap && (
+          {showAddRoadmapBtn && (
             <div className="p-3 shrink-0 border-t border-white/10">
               <button
                 onClick={() => {
@@ -236,7 +294,12 @@ const RoadmapMainComponent = () => {
             getRoadmaps={getRoadmaps}
           />
         )}
-        {showComp === "EDIT" && <EditRoadmap isSidebarOpen={isSidebarOpen} />}
+        {showComp === "EDIT" && (
+          <EditRoadmap
+            isSidebarOpen={isSidebarOpen}
+            getRoadmaps={getRoadmaps}
+          />
+        )}
       </div>
     </div>
   );

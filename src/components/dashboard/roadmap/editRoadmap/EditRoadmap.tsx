@@ -13,7 +13,13 @@ import {
 } from "../roadmap.types";
 import { roadmapNodeDefault } from "../roadmap.defaults";
 
-const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
+const EditRoadmap = ({
+  isSidebarOpen,
+  getRoadmaps,
+}: {
+  isSidebarOpen: boolean;
+  getRoadmaps: () => void;
+}) => {
   const { id } = useParams();
   const [activeNode, setActiveNode] =
     useState<RoadmapNodeI>(roadmapNodeDefault);
@@ -87,6 +93,7 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
             isSidebarOpen={isSidebarOpen}
             setFormStates={setFormStates}
             roadmapData={roadmapData}
+            formStates={formStates}
           />
         )}
       </div>
@@ -98,6 +105,7 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
               activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
             }
             setRoadmapData={setRoadmapData}
+            getRoadmaps={getRoadmaps}
           />
         )}
         {formStates === states[1] && (
@@ -107,12 +115,14 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
               activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
             }
             setRoadmapData={setRoadmapData}
+            getRoadmaps={getRoadmaps}
           />
         )}
         {formStates === states[2] && (
           <EditRoadmapForm
             initialData={initialData}
             getRoadmapDetails={getRoadmapDetails}
+            getRoadmaps={getRoadmaps}
           />
         )}
       </div>

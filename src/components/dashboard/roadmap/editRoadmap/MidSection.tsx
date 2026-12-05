@@ -12,12 +12,14 @@ const MidSection = ({
   isSidebarOpen,
   setFormStates,
   roadmapData,
+  formStates,
 }: {
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   activeNode: RoadmapNodeI;
   isSidebarOpen: boolean;
   setFormStates: Dispatch<SetStateAction<string>>;
   roadmapData: RoadmapResponseI | null;
+  formStates: string;
 }) => {
   return (
     <div className="w-full bg-[#101015] pt-4">
@@ -31,7 +33,7 @@ const MidSection = ({
               roadmapData?.icon?.icon_type === "upload" ? (
                 <img
                   src={roadmapData?.icon?.value}
-                  className="w-4 h-4 object-contain"
+                  className="object-contain"
                 />
               ) : (
                 <Icon
@@ -109,27 +111,28 @@ const MidSection = ({
               <path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z" />
             </svg>
           </button> */}
-          {(roadmapData?.nodes ?? [])?.length > 0 && (
-            <button
-              onClick={() => setFormStates(states[0])}
-              className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
-              title="Add Node"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+          {(roadmapData?.nodes ?? [])?.length > 0 &&
+            formStates !== states[0] && (
+              <button
+                onClick={() => setFormStates(states[0])}
+                className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
+                title="Add Node"
               >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span className="text-[12px]">Add Node</span>
-            </button>
-          )}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span className="text-[12px]">Add Node</span>
+              </button>
+            )}
         </div>
       </div>
 

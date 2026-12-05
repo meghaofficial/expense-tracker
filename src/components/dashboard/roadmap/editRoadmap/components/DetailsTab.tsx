@@ -24,10 +24,12 @@ const DetailsTab = ({
   order,
   setRoadmapData,
   setNode,
+  getRoadmaps,
 }: NodeTabProps & {
   order: number;
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   setNode: Dispatch<SetStateAction<RoadmapNodeI>>;
+  getRoadmaps: () => void;
 }) => {
   const [showIconPicker, setShowIconPicker] = useState(false);
   const { id } = useParams();
@@ -76,9 +78,8 @@ const DetailsTab = ({
       if (response.success) {
         handleNodeCreated(data); // json.data is the new node from your controller
         setNode(roadmapNodeDefault);
+        await getRoadmaps();
       }
-
-      console.log(response);
 
       // Update your roadmap nodes state
       // setNodes((prev) => [...prev, response.data]);
