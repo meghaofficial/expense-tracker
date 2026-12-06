@@ -83,7 +83,8 @@ export interface RoadmapI {
   icon: RoadmapIcon;
   category: string;
   expected_completion_time: ExpectedCompletionTime;
-  nodes: RoadmapNodeI[];
+  nodes?: RoadmapNodeI[];
+  nodes_count?: number;
   createdAt?: Date;
   updatedAt?: Date;
 }

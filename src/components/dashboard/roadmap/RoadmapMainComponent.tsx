@@ -13,6 +13,7 @@ import CreateRoadmap from "./createRoadmap/CreateRoadmap";
 import EditRoadmap from "./editRoadmap/EditRoadmap";
 import { axiosPrivate } from "../../../api/axios";
 import { Icon } from "@iconify/react";
+import type { RoadmapI } from "./roadmap.types";
 
 const RoadmapMainComponent = () => {
   const [activeRoadmap, setActiveRoadmap] = useState("");
@@ -22,7 +23,7 @@ const RoadmapMainComponent = () => {
   const location = useLocation();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [roadmapList, setRoadmapList] = useState([]);
+  const [roadmapList, setRoadmapList] = useState<RoadmapI[]>([]);
   const [loading, setLoading] = useState(false);
   const [deletingID, setDeletingID] = useState<string>("");
   const [showAddRoadmapBtn, setShowAddRoadmapBtn] = useState(false);
@@ -297,7 +298,8 @@ const RoadmapMainComponent = () => {
         {showComp === "EDIT" && (
           <EditRoadmap
             isSidebarOpen={isSidebarOpen}
-            getRoadmaps={getRoadmaps}
+            // getRoadmaps={getRoadmaps}
+            setRoadmapList={setRoadmapList}
           />
         )}
       </div>

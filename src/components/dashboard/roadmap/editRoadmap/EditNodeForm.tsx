@@ -4,27 +4,26 @@ import DetailsTab from "./components/DetailsTab";
 import TasksTab from "./components/TasksTab";
 import ResourcesTab from "./components/ResourcesTab";
 import SettingsTab from "./components/SettingsTab";
-import type { RoadmapNodeI, RoadmapResponseI } from "../roadmap.types";
+import type {
+  RoadmapI,
+  RoadmapNodeI,
+  RoadmapResponseI,
+} from "../roadmap.types";
 
 interface EditNodeFormProps {
-  /** The node currently being edited (e.g. looked up from activeNodeID in the parent). */
   node: RoadmapNodeI;
-  onDelete?: (nodeID: string) => void;
   order: number;
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
-  getRoadmaps: () => void;
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
-  getRoadmapDetails: () => void;
+  setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
 }
 
 const EditNodeForm = ({
   node: initialNode,
-  onDelete,
   order,
   setRoadmapData,
-  getRoadmaps,
   setActiveNode,
-  getRoadmapDetails,
+  setRoadmapList,
 }: EditNodeFormProps) => {
   const [activeTab, setActiveTab] = useState<TabName>("Details");
   const [node, setNode] = useState<RoadmapNodeI>(initialNode);
@@ -141,17 +140,21 @@ const EditNodeForm = ({
               order={order}
               setRoadmapData={setRoadmapData}
               setNode={setNode}
-              getRoadmaps={getRoadmaps}
+              setRoadmapList={setRoadmapList}
               setActiveNode={setActiveNode}
               setActiveTab={setActiveTab}
             />
           )}
           {activeTab === "Tasks" && (
-            <TasksTab {...tabProps} getRoadmapDetails={getRoadmapDetails} />
+            <TasksTab {...tabProps} setRoadmapData={setRoadmapData} />
           )}
           {activeTab === "Resources" && <ResourcesTab {...tabProps} />}
           {activeTab === "Settings" && (
-            <SettingsTab {...tabProps} onDelete={() => onDelete?.(node._id)} />
+            <SettingsTab
+              node={node}
+              setRoadmapData={setRoadmapData}
+              setRoadmapList={setRoadmapList}
+            />
           )}
         </div>
       </div>

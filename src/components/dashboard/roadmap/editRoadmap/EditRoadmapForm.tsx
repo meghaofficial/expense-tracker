@@ -1,6 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { inputClasses, labelClasses } from "../roadmap.utils";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import type { IconAsset, RoadmapI } from "../roadmap.types";
 import RoadmapIconPicker from "../createRoadmap/RoadmapIconPicker";
 import { roadmapDetailsDefault } from "../roadmap.defaults";
@@ -10,14 +10,14 @@ import { useNavigate } from "react-router-dom";
 const EditRoadmapForm = ({
   initialData,
   getRoadmapDetails,
-  getRoadmaps,
+  setRoadmapList,
 }: {
   initialData: Pick<
     RoadmapI,
     "_id" | "name" | "description" | "icon" | "expected_completion_time"
   >;
   getRoadmapDetails: () => void;
-  getRoadmaps: () => void;
+  setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
 }) => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<Omit<RoadmapI, "nodes">>(
@@ -151,7 +151,7 @@ const EditRoadmapForm = ({
 
       if (response.data.success) {
         await getRoadmapDetails();
-        await getRoadmaps();
+        // await getRoadmaps();
       }
       setIconChanged(false);
     } catch (err: any) {
@@ -180,7 +180,7 @@ const EditRoadmapForm = ({
 
       if (response.data.success) {
         navigate("/roadmap");
-        await getRoadmaps();
+        // await getRoadmaps();
       }
     } catch (error) {
       console.error("Delete roadmap error:", error);

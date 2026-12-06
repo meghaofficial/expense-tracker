@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
-import { Check, Circle, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { inputClasses } from "./../../roadmap.constants";
-import type { NodeTabProps, RoadmapTask } from "./../../roadmap.types";
+import type {
+  NodeTabProps,
+  RoadmapResponseI,
+  RoadmapTask,
+} from "./../../roadmap.types";
 import SaveButton from "./SaveButton";
 import { axiosPrivate } from "../../../../../api/axios";
 import { useParams } from "react-router-dom";
@@ -11,8 +15,10 @@ const TasksTab = ({
   node,
   onChange,
   onSave,
-  getRoadmapDetails,
-}: NodeTabProps & { getRoadmapDetails: () => void }) => {
+  setRoadmapData,
+}: NodeTabProps & {
+  setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
+}) => {
   const [newTask, setNewTask] = useState("");
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
@@ -45,9 +51,9 @@ const TasksTab = ({
   //   setNewTask("");
   // };
 
-  const handleDelete = (taskID: string) => {
-    onChange({ task: tasks.filter((task) => task._id !== taskID) });
-  };
+  // const handleDelete = (taskID: string) => {
+  //   onChange({ task: tasks.filter((task) => task._id !== taskID) });
+  // };
 
   const handleAddTask = async () => {
     setLoading(true);
@@ -62,7 +68,19 @@ const TasksTab = ({
       if (response.data.success) {
         setNewTask("");
         setTasks(response.data.data.node.task);
-        await getRoadmapDetails();
+
+        const updatedTasksList = response.data.data.node.task;
+
+        setRoadmapData((prev) => {
+          if (!prev) return null;
+
+          return {
+            ...prev,
+            nodes: prev.nodes.map((n) =>
+              n._id === node._id ? { ...n, task: updatedTasksList } : n,
+            ),
+          };
+        });
       }
     } catch (error) {
       console.error(error);
@@ -84,7 +102,18 @@ const TasksTab = ({
 
       if (response.data.success) {
         setTasks(response.data.data.task);
-        await getRoadmapDetails();
+        const updatedTasksList = response.data.data.task;
+
+        setRoadmapData((prev) => {
+          if (!prev) return null;
+
+          return {
+            ...prev,
+            nodes: prev.nodes.map((n) =>
+              n._id === node._id ? { ...n, task: updatedTasksList } : n,
+            ),
+          };
+        });
       }
     } catch (error) {
       console.error(error);

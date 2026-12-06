@@ -2,6 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import { ChevronDown, Layers } from "lucide-react";
 import type {
   NodeTabProps,
+  RoadmapI,
   RoadmapNodeI,
   RoadmapResponseI,
 } from "../../roadmap.types";
@@ -25,14 +26,14 @@ const DetailsTab = ({
   order,
   setRoadmapData,
   setNode,
-  getRoadmaps,
   setActiveNode,
   setActiveTab,
+  setRoadmapList,
 }: NodeTabProps & {
   order: number;
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   setNode: Dispatch<SetStateAction<RoadmapNodeI>>;
-  getRoadmaps: () => void;
+  setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   setActiveTab: Dispatch<SetStateAction<TabName>>;
 }) => {
@@ -85,11 +86,17 @@ const DetailsTab = ({
         setNode(roadmapNodeDefault);
         setActiveNode(response.data);
         setActiveTab("Tasks");
-        await getRoadmaps();
+        setRoadmapList((prev) =>
+          prev.map((d) =>
+            d._id === id
+              ? {
+                  ...d,
+                  nodes_count: (d.nodes_count ?? 0) + 1,
+                }
+              : d,
+          ),
+        );
       }
-
-      // Update your roadmap nodes state
-      // setNodes((prev) => [...prev, response.data]);
     } catch (error) {
       console.error("Failed to create node:", error);
     } finally {

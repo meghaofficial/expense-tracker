@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import MidSection from "./MidSection";
 import EditNodeForm from "./EditNodeForm";
 import { states } from "../roadmap.utils";
@@ -15,10 +15,12 @@ import { roadmapNodeDefault } from "../roadmap.defaults";
 
 const EditRoadmap = ({
   isSidebarOpen,
-  getRoadmaps,
+  // getRoadmaps,
+  setRoadmapList,
 }: {
   isSidebarOpen: boolean;
-  getRoadmaps: () => void;
+  // getRoadmaps: () => void;
+  setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
 }) => {
   const { id } = useParams();
   const [activeNode, setActiveNode] =
@@ -105,9 +107,8 @@ const EditRoadmap = ({
               activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
             }
             setRoadmapData={setRoadmapData}
-            getRoadmaps={getRoadmaps}
+            setRoadmapList={setRoadmapList}
             setActiveNode={setActiveNode}
-            getRoadmapDetails={getRoadmapDetails}
           />
         )}
         {formStates === states[1] && (
@@ -117,16 +118,16 @@ const EditRoadmap = ({
               activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
             }
             setRoadmapData={setRoadmapData}
-            getRoadmaps={getRoadmaps}
+            setRoadmapList={setRoadmapList}
             setActiveNode={setActiveNode}
-            getRoadmapDetails={getRoadmapDetails}
           />
         )}
         {formStates === states[2] && (
           <EditRoadmapForm
             initialData={initialData}
             getRoadmapDetails={getRoadmapDetails}
-            getRoadmaps={getRoadmaps}
+            // getRoadmaps={getRoadmaps}
+            setRoadmapList={setRoadmapList}
           />
         )}
       </div>
