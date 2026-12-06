@@ -11,6 +11,7 @@ import {
   iconOptions,
   inputClasses,
   labelClasses,
+  type TabName,
 } from "../../roadmap.constants";
 import SaveButton from "./SaveButton";
 import { useParams } from "react-router-dom";
@@ -25,11 +26,15 @@ const DetailsTab = ({
   setRoadmapData,
   setNode,
   getRoadmaps,
+  setActiveNode,
+  setActiveTab,
 }: NodeTabProps & {
   order: number;
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   setNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   getRoadmaps: () => void;
+  setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
+  setActiveTab: Dispatch<SetStateAction<TabName>>;
 }) => {
   const [showIconPicker, setShowIconPicker] = useState(false);
   const { id } = useParams();
@@ -78,6 +83,8 @@ const DetailsTab = ({
       if (response.success) {
         handleNodeCreated(data); // json.data is the new node from your controller
         setNode(roadmapNodeDefault);
+        setActiveNode(response.data);
+        setActiveTab("Tasks");
         await getRoadmaps();
       }
 

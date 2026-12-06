@@ -13,6 +13,8 @@ interface EditNodeFormProps {
   order: number;
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   getRoadmaps: () => void;
+  setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
+  getRoadmapDetails: () => void;
 }
 
 const EditNodeForm = ({
@@ -21,6 +23,8 @@ const EditNodeForm = ({
   order,
   setRoadmapData,
   getRoadmaps,
+  setActiveNode,
+  getRoadmapDetails,
 }: EditNodeFormProps) => {
   const [activeTab, setActiveTab] = useState<TabName>("Details");
   const [node, setNode] = useState<RoadmapNodeI>(initialNode);
@@ -138,9 +142,13 @@ const EditNodeForm = ({
               setRoadmapData={setRoadmapData}
               setNode={setNode}
               getRoadmaps={getRoadmaps}
+              setActiveNode={setActiveNode}
+              setActiveTab={setActiveTab}
             />
           )}
-          {activeTab === "Tasks" && <TasksTab {...tabProps} />}
+          {activeTab === "Tasks" && (
+            <TasksTab {...tabProps} getRoadmapDetails={getRoadmapDetails} />
+          )}
           {activeTab === "Resources" && <ResourcesTab {...tabProps} />}
           {activeTab === "Settings" && (
             <SettingsTab {...tabProps} onDelete={() => onDelete?.(node._id)} />

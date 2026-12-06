@@ -9,6 +9,7 @@ import { Zap, BookOpen, Check, GripVertical, Plus, Flag } from "lucide-react";
 import { motion, Reorder, useDragControls } from "framer-motion";
 import type { RoadmapNodeI } from "../roadmap.types";
 import { getNodeStyles, states } from "../roadmap.utils";
+import { roadmapNodeDefault } from "../roadmap.defaults";
 
 const RoadmapTree = ({
   nodes,
@@ -95,7 +96,10 @@ const RoadmapTree = ({
           </button>
         </div>
       ) : (
-        <div className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-130px)]">
+        <div
+          onClick={() => setActiveNode(roadmapNodeDefault)}
+          className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-130px)]"
+        >
           {/* Background Dots */}
           <div
             className="absolute inset-0 pointer-events-none opacity-25"
@@ -167,7 +171,12 @@ const RoadmapTree = ({
                             : `${styles.border} ${styles.glow} hover:border-violet-400/60`
                         }
                       `}
-                          onClick={() => setActiveNode(node)}
+                          // onClick={() => setActiveNode(node)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveNode(node);
+                            setFormStates(states[1]);
+                          }}
                         >
                           {/* Drag Handle */}
                           <button

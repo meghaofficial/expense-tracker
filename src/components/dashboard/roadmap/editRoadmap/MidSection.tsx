@@ -84,7 +84,7 @@ const MidSection = ({
                   </svg>
                 </button>
               </div>
-              <p className="text-[12px] text-gray-400 mt-px truncate">
+              <p className="text-[12px] text-gray-400 mt-px w-[calc(80vw-600px)]">
                 {roadmapData?.description || "Your learning roadmap"}
               </p>
             </div>

@@ -91,9 +91,9 @@ const EditRoadmap = ({
             setActiveNode={setActiveNode}
             activeNode={activeNode}
             isSidebarOpen={isSidebarOpen}
-            setFormStates={setFormStates}
             roadmapData={roadmapData}
             formStates={formStates}
+            setFormStates={setFormStates}
           />
         )}
       </div>
@@ -106,6 +106,8 @@ const EditRoadmap = ({
             }
             setRoadmapData={setRoadmapData}
             getRoadmaps={getRoadmaps}
+            setActiveNode={setActiveNode}
+            getRoadmapDetails={getRoadmapDetails}
           />
         )}
         {formStates === states[1] && (
@@ -116,6 +118,8 @@ const EditRoadmap = ({
             }
             setRoadmapData={setRoadmapData}
             getRoadmaps={getRoadmaps}
+            setActiveNode={setActiveNode}
+            getRoadmapDetails={getRoadmapDetails}
           />
         )}
         {formStates === states[2] && (
