@@ -13,7 +13,7 @@ const MidSection = ({
   isSidebarOpen,
   setFormStates,
   roadmapData,
-  formStates,
+  setRoadmapData,
   setActiveTab,
 }: {
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
@@ -21,7 +21,7 @@ const MidSection = ({
   isSidebarOpen: boolean;
   setFormStates: Dispatch<SetStateAction<string>>;
   roadmapData: RoadmapResponseI | null;
-  formStates: string;
+  setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   setActiveTab: Dispatch<SetStateAction<TabName>>;
 }) => {
   return (
@@ -98,7 +98,11 @@ const MidSection = ({
         <div className="flex items-center gap-3 shrink-0">
           {(roadmapData?.nodes ?? [])?.length > 0 && (
             <button
-              onClick={() => setFormStates(states[0])}
+              onClick={() => {
+                setFormStates(states[0]);
+                setActiveTab("Details");
+                setActiveNode(roadmapNodeDefault);
+              }}
               className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
               title="Add Node"
             >
@@ -127,6 +131,7 @@ const MidSection = ({
         setActiveNode={setActiveNode}
         setFormStates={setFormStates}
         setActiveTab={setActiveTab}
+        setRoadmapData={setRoadmapData}
       />
     </div>
   );

@@ -58,3 +58,16 @@ export const inputClasses = `
 `;
 
 export const labelClasses = "block text-xs font-medium text-gray-200 mb-2";
+
+export const withAlpha = (hex: string, alpha: number) => {
+  let h = hex.replace("#", "");
+  if (h.length === 3)
+    h = h
+      .split("")
+      .map((c) => c + c)
+      .join("");
+  const a = Math.round(alpha * 255)
+    .toString(16)
+    .padStart(2, "0");
+  return `#${h}${a}`;
+};

@@ -26,7 +26,6 @@ const DetailsTab = ({
   setRoadmapData,
   setActiveTab,
   setRoadmapList,
-  setFormStates,
 }: {
   activeNode: RoadmapNodeI;
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
@@ -35,7 +34,6 @@ const DetailsTab = ({
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
   setActiveTab: Dispatch<SetStateAction<TabName>>;
-  setFormStates: Dispatch<SetStateAction<string>>;
 }) => {
   const [showIconPicker, setShowIconPicker] = useState(false);
   const { id } = useParams();
@@ -215,96 +213,116 @@ const DetailsTab = ({
           />
         </div>
 
-        {/* Icon and Accent Color */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* Icon picker */}
-          <div>
-            <label className={labelClasses}>Icon</label>
+        {/* Icon picker */}
+        <div>
+          <label className={labelClasses}>Icon</label>
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setShowIconPicker((prev) => !prev)}
-                className={`${inputClasses} flex items-center justify-between`}
-              >
-                <div className="flex items-center gap-2">
-                  <SelectedIcon size={19} style={{ color: accent }} />
-                  <span className="text-xs capitalize">
-                    {activeNode.icon?.value}
-                  </span>
-                </div>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowIconPicker((prev) => !prev)}
+              className={`${inputClasses} flex items-center justify-between`}
+            >
+              <div className="flex items-center gap-2">
+                <SelectedIcon size={19} style={{ color: accent }} />
+                <span className="text-xs capitalize">
+                  {activeNode.icon?.value}
+                </span>
+              </div>
 
-                <ChevronDown
-                  size={14}
-                  className={`text-gray-400 transition-transform ${
-                    showIconPicker ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {showIconPicker && (
-                <div className="absolute z-50 top-full mt-2 left-0 w-60 p-3 rounded-xl bg-[#191a24] border border-white/10 shadow-2xl">
-                  <p className="text-[11px] text-gray-400 mb-3">
-                    Select an icon
-                  </p>
-
-                  <div className="grid grid-cols-5 gap-2">
-                    {iconOptions.map(({ name, icon: Icon }) => {
-                      const selected = activeNode.icon?.value === name;
-
-                      return (
-                        <button
-                          key={name}
-                          type="button"
-                          title={name}
-                          onClick={() => {
-                            onChange({
-                              icon: { ...activeNode.icon, value: name },
-                            });
-                            setShowIconPicker(false);
-                          }}
-                          className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
-                            selected
-                              ? "bg-violet-500/20 border border-violet-400"
-                              : "bg-white/4 border border-transparent hover:bg-white/10"
-                          }`}
-                        >
-                          <Icon size={19} style={{ color: accent }} />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Accent color (stored as hex in `accent_color`) */}
-          <div>
-            <label className={labelClasses}>Accent Color</label>
-
-            <div className="relative">
-              <select
-                value={accent}
-                onChange={(e) => onChange({ accent_color: e.target.value })}
-                className={`${inputClasses} appearance-none pl-9 pr-8`}
-              >
-                {accentColors.map((color) => (
-                  <option key={color.value} value={color.value}>
-                    {color.name}
-                  </option>
-                ))}
-              </select>
-
-              <span
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-sm border border-white/20 pointer-events-none"
-                style={{ backgroundColor: accent }}
-              />
               <ChevronDown
                 size={14}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                className={`text-gray-400 transition-transform ${
+                  showIconPicker ? "rotate-180" : ""
+                }`}
               />
-            </div>
+            </button>
+
+            {showIconPicker && (
+              <div className="absolute z-50 top-full mt-2 left-0 w-60 p-3 rounded-xl bg-[#191a24] border border-white/10 shadow-2xl">
+                <p className="text-[11px] text-gray-400 mb-3">Select an icon</p>
+
+                <div className="grid grid-cols-5 gap-2">
+                  {iconOptions.map(({ name, icon: Icon }) => {
+                    const selected = activeNode.icon?.value === name;
+
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        title={name}
+                        onClick={() => {
+                          onChange({
+                            icon: { ...activeNode.icon, value: name },
+                          });
+                          setShowIconPicker(false);
+                        }}
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
+                          selected
+                            ? "bg-violet-500/20 border border-violet-400"
+                            : "bg-white/4 border border-transparent hover:bg-white/10"
+                        }`}
+                      >
+                        <Icon size={19} style={{ color: accent }} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Accent color (stored as hex in `accent_color`) */}
+        {/* <div>
+          <label className={labelClasses}>Accent Color</label>
+
+          <div className="relative">
+            <select
+              value={accent}
+              onChange={(e) => onChange({ accent_color: e.target.value })}
+              className={`${inputClasses} appearance-none pl-9 pr-8`}
+            >
+              {accentColors.map((color) => (
+                <option key={color.value} value={color.value}>
+                  {color.name}
+                </option>
+              ))}
+            </select>
+
+            <span
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-sm border border-white/20 pointer-events-none"
+              style={{ backgroundColor: accent }}
+            />
+            <ChevronDown
+              size={14}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            />
+          </div>
+        </div> */}
+        <div>
+          <label className={labelClasses}>Accent Color</label>
+
+          <div className="grid grid-cols-10 gap-8 mt-2">
+            {accentColors.map((color) => (
+              <button
+                key={color.value}
+                type="button"
+                title={color.name}
+                aria-label={color.name}
+                onClick={() => {
+                  onChange({ accent_color: color.value });
+                }}
+                className={`w-7 h-7 rounded-lg border-2 transition-all duration-200
+          hover:scale-110
+          ${
+            accent === color.value
+              ? "border-white ring-2 ring-violet-500/50 scale-110"
+              : "border-white/10 hover:border-white/40"
+          }`}
+                style={{ backgroundColor: color.value }}
+              />
+            ))}
           </div>
         </div>
       </div>

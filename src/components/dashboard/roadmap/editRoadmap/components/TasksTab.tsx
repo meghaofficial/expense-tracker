@@ -104,9 +104,19 @@ const TasksTab = ({
       );
 
       if (response.data.success) {
-        const serverTasks = response.data.data.task;
-        setTasks(serverTasks);
-        onChange({ task: serverTasks }); // keep parent in sync
+        const updatedTasksList = response.data.data.task;
+        setTasks(updatedTasksList);
+
+        setRoadmapData((prev) => {
+          if (!prev) return null;
+
+          return {
+            ...prev,
+            nodes: prev.nodes.map((n) =>
+              n._id === activeNode._id ? { ...n, task: updatedTasksList } : n,
+            ),
+          };
+        });
       }
     } catch (error) {
       console.error(error);

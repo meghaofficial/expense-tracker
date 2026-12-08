@@ -5,12 +5,19 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { Zap, BookOpen, Check, GripVertical, Plus, Flag } from "lucide-react";
+import { Zap, Check, GripVertical, Plus, Flag, Layers } from "lucide-react";
 import { motion, Reorder, useDragControls } from "framer-motion";
-import type { RoadmapNodeI } from "../roadmap.types";
-import { getNodeStyles, states } from "../roadmap.utils";
+import type { RoadmapNodeI, RoadmapResponseI } from "../roadmap.types";
+import { states } from "../roadmap.utils";
 import { roadmapNodeDefault } from "../roadmap.defaults";
-import type { TabName } from "../roadmap.constants";
+import {
+  DEFAULT_ACCENT,
+  iconOptions,
+  withAlpha,
+  type TabName,
+} from "../roadmap.constants";
+import { axiosPrivate } from "../../../../api/axios";
+import { useParams } from "react-router-dom";
 
 const RoadmapTree = ({
   nodes,
@@ -18,12 +25,14 @@ const RoadmapTree = ({
   setActiveNode,
   setFormStates,
   setActiveTab,
+  setRoadmapData,
 }: {
   nodes: RoadmapNodeI[];
   activeNode: RoadmapNodeI;
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   setFormStates: Dispatch<SetStateAction<string>>;
   setActiveTab: Dispatch<SetStateAction<TabName>>;
+  setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
 }) => {
   const getNodeStatus = (progress: any) => {
     if (progress === 100) return "completed";
@@ -31,19 +40,28 @@ const RoadmapTree = ({
     return "pending";
   };
 
+  const { id } = useParams();
+
   // Reordering logic
 
   const [orderedNodes, setOrderedNodes] = useState<RoadmapNodeI[]>(nodes);
 
   const [draggedNodeID, setDraggedNodeID] = useState<string | null>(null);
-  const [highlightedNodeID, setHighlightedNodeID] = useState<string | null>(
-    null,
-  );
+  // const [highlightedNodeID, setHighlightedNodeID] = useState<string | null>(
+  //   null,
+  // );
 
   const draggedIndexRef = useRef<number>(-1);
 
   useEffect(() => {
     setOrderedNodes(nodes);
+  }, [nodes]);
+
+  const latestOrderRef = useRef<RoadmapNodeI[]>(nodes);
+
+  useEffect(() => {
+    setOrderedNodes(nodes);
+    latestOrderRef.current = nodes;
   }, [nodes]);
 
   const canDragNode = (status: string) => status === "pending";
@@ -54,18 +72,18 @@ const RoadmapTree = ({
     if (draggedID) {
       const newIndex = newOrder.findIndex((node) => node?._id === draggedID);
 
-      const oldIndex = draggedIndexRef.current;
+      // const oldIndex = draggedIndexRef.current;
 
       // Highlight the node next to the dragged node
-      if (newIndex > oldIndex) {
-        setHighlightedNodeID(newOrder[newIndex - 1]?._id ?? null);
-      } else if (newIndex < oldIndex) {
-        setHighlightedNodeID(newOrder[newIndex + 1]?._id ?? null);
-      }
+      // if (newIndex > oldIndex) {
+      //   setHighlightedNodeID(newOrder[newIndex - 1]?._id ?? null);
+      // } else if (newIndex < oldIndex) {
+      //   setHighlightedNodeID(newOrder[newIndex + 1]?._id ?? null);
+      // }
 
       draggedIndexRef.current = newIndex;
     }
-
+    latestOrderRef.current = newOrder;
     setOrderedNodes(newOrder);
   };
 
@@ -77,12 +95,46 @@ const RoadmapTree = ({
   };
 
   const handleNodeDragEnd = () => {
+    const finalOrder = latestOrderRef.current;
+
+    // Only call the API if the order actually changed
+    const changed = finalOrder.some((n, i) => n._id !== nodes[i]?._id);
+
     setDraggedNodeID(null);
-    setHighlightedNodeID(null);
+    // setHighlightedNodeID(null);
     draggedIndexRef.current = -1;
 
-    // Persist the new order here when your API is ready.
-    // onReorderNodes?.(orderedNodes);
+    if (changed) handleReorderNodes(finalOrder);
+  };
+
+  const handleReorderNodes = async (reordered: RoadmapNodeI[]) => {
+    // Re-number 1, 2, 3... to match the delete logic
+    const withOrder = reordered.map((n, i) => ({ ...n, order: i + 1 }));
+
+    let previous: RoadmapNodeI[] = [];
+    setRoadmapData((prev) => {
+      if (!prev) return prev;
+      previous = prev.nodes;
+      return { ...prev, nodes: withOrder };
+    });
+
+    try {
+      const response = await axiosPrivate.patch(
+        `/api/roadmap/${id}/nodes/order`,
+        {
+          nodes: withOrder.map((n) => ({ _id: n._id, order: n.order })),
+        },
+      );
+
+      if (response.data.success) {
+        setRoadmapData((prev) =>
+          prev ? { ...prev, nodes: response.data.data } : prev,
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      setRoadmapData((prev) => (prev ? { ...prev, nodes: previous } : prev));
+    }
   };
 
   return (
@@ -132,17 +184,22 @@ const RoadmapTree = ({
               className="relative z-10 flex flex-col gap-5 list-none p-0 m-0"
             >
               {orderedNodes.map((node: RoadmapNodeI, index) => {
-                // const progress = index === 0 ? 100 : index === 1 ? 50 : 0;
-                const progress = node.task.length === 0 ? 0 : 100;
+                const total = node.task?.length ?? 0;
+                const done = node.task?.filter((t) => t.completed).length ?? 0;
+                const progress =
+                  total === 0 ? 0 : Math.round((done / total) * 100);
                 const status = getNodeStatus(progress);
-                const styles = getNodeStyles(status);
-                const isLeft = index % 2 === 0;
+                const accent = node.accent_color || DEFAULT_ACCENT;
 
-                const isDraggable = canDragNode(status);
+                const isLeft = index % 2 === 0;
+                // const isDraggable = canDragNode(status);
+                const isDraggable = true;
                 const isDragging = draggedNodeID === node?._id;
                 const isActive = activeNode._id === node?._id;
 
-                const Icon = BookOpen;
+                const SelectedIcon =
+                  iconOptions.find((item) => item.name === node.icon?.value)
+                    ?.icon || Layers;
 
                 return (
                   <SortableNode
@@ -161,20 +218,15 @@ const RoadmapTree = ({
                             opacity: isDragging ? 0.6 : 1,
                             scale: isDragging ? 1.02 : 1,
                           }}
-                          className={`
-                        relative
-                        ${isLeft ? "col-start-1" : "col-start-3"}
-                        border rounded-xl bg-[#12131d] p-3
-                        cursor-pointer
-                        transition-all duration-300
-                      
-                        ${
-                          isActive
-                            ? "border-violet-400 ring-1 ring-violet-400/40 shadow-[0_0_25px_rgba(139,92,246,0.18)] bg-[#1a1728]"
-                            : `${styles.border} ${styles.glow} hover:border-violet-400/60`
-                        }
-                      `}
-                          // onClick={() => setActiveNode(node)}
+                          className={` relative ${isLeft ? "col-start-1" : "col-start-3"} border rounded-xl p-3 cursor-pointer transition-all duration-300 `}
+                          style={{
+                            borderColor: isActive
+                              ? accent
+                              : withAlpha(accent, 0.45),
+                            backgroundColor: isActive
+                              ? withAlpha(accent, 0.12)
+                              : "#12131d",
+                          }}
                           onClick={(e) => {
                             e.stopPropagation();
                             setFormStates(states[1]);
@@ -215,9 +267,16 @@ const RoadmapTree = ({
                           <div className="flex gap-3">
                             {/* Icon */}
                             <div
-                              className={` w-10 h-10 shrink-0 rounded-lg flex items-center justify-center border border-white/10 ${styles.icon}`}
+                              className="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center border border-white/10"
+                              style={{
+                                backgroundColor: withAlpha(accent, 0.15),
+                                color: accent,
+                              }}
                             >
-                              <Icon size={20} />
+                              <SelectedIcon
+                                size={19}
+                                style={{ color: accent }}
+                              />
                             </div>
 
                             {/* Content */}
@@ -235,17 +294,14 @@ const RoadmapTree = ({
                               </p>
 
                               {/* Progress */}
-                              <div className="flex items-center gap-2 mt-3">
-                                <div className="flex-1 h-1.5 rounded-full bg-gray-700/70 overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full ${styles.progress}`}
-                                    style={{ width: `${progress}%` }}
-                                  />
-                                </div>
-
-                                <span className="text-[11px] font-medium text-white">
-                                  {progress}%
-                                </span>
+                              <div className="flex-1 h-1.5 rounded-full bg-gray-700/70 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full transition-all duration-300"
+                                  style={{
+                                    width: `${progress}%`,
+                                    backgroundColor: accent,
+                                  }}
+                                />
                               </div>
                             </div>
                           </div>
@@ -255,10 +311,8 @@ const RoadmapTree = ({
                         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
                           <motion.div
                             animate={{
-                              scale: isActive ? 1.35 : 1,
-                              boxShadow: isActive
-                                ? "0 0 0 6px rgba(139,92,246,0.15), 0 0 20px rgba(139,92,246,0.8)"
-                                : "0 0 0 0px rgba(139,92,246,0)",
+                              opacity: isDragging ? 0.6 : 1,
+                              scale: isActive ? 1.12 : 1,
                             }}
                             transition={{
                               type: "spring",
@@ -294,7 +348,7 @@ const RoadmapTree = ({
                         <div
                           className={`
                       absolute top-1/2 h-0.5 transition-all duration-300
-                      ${isActive ? "bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]" : "bg-violet-400/50"}
+                      ${isActive ? "bg-violet-400 shadow-[0_0_4px_rgba(167,139,250,0.5)]" : "bg-violet-400/50"}
                       ${isLeft ? "left-[calc(50%-20px)] w-5" : "left-1/2 w-5"}
                     `}
                         />
@@ -348,7 +402,6 @@ const SortableNode = ({
       whileDrag={{
         scale: 1.02,
         zIndex: 50,
-        boxShadow: "0 12px 35px rgba(139,92,246,0.2)",
       }}
       transition={{
         layout: {

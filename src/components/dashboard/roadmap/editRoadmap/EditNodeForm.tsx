@@ -8,8 +8,6 @@ import type {
   RoadmapNodeI,
   RoadmapResponseI,
 } from "../roadmap.types";
-import { states } from "../roadmap.utils";
-import { roadmapNodeDefault } from "../roadmap.defaults";
 
 interface EditNodeFormProps {
   activeNode: RoadmapNodeI;
@@ -17,7 +15,6 @@ interface EditNodeFormProps {
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
-  setFormStates: Dispatch<SetStateAction<string>>;
   activeTab: TabName;
   setActiveTab: Dispatch<SetStateAction<TabName>>;
 }
@@ -28,7 +25,6 @@ const EditNodeForm = ({
   setRoadmapData,
   setActiveNode,
   setRoadmapList,
-  setFormStates,
   activeTab,
   setActiveTab,
 }: EditNodeFormProps) => {
@@ -90,7 +86,6 @@ const EditNodeForm = ({
               setRoadmapList={setRoadmapList}
               setActiveNode={setActiveNode}
               setActiveTab={setActiveTab}
-              setFormStates={setFormStates}
             />
           )}
           {activeTab === "Tasks" && (
