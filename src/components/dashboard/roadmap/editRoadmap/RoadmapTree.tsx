@@ -64,8 +64,6 @@ const RoadmapTree = ({
     latestOrderRef.current = nodes;
   }, [nodes]);
 
-  const canDragNode = (status: string) => status === "pending";
-
   const handleReorder = (newOrder: RoadmapNodeI[]) => {
     const draggedID = draggedNodeID;
 
@@ -284,10 +282,16 @@ const RoadmapTree = ({
                               <h3 className="text-[12px] font-semibold text-white">
                                 {node?.title}
                               </h3>
-
-                              <p className="text-[11px] text-gray-300 mt-1">
-                                {node?.task?.length || 0} tasks
-                              </p>
+                              <div className="flex items-center gap-2">
+                                <p className="text-[11px] text-gray-300 mt-1">
+                                  {node?.task?.length || 0} tasks
+                                </p>
+                                {node.resources.length > 0 && (
+                                  <p className="text-[11px] text-gray-300 mt-1">
+                                    {node?.resources?.length || 0} resources
+                                  </p>
+                                )}
+                              </div>
 
                               <p className="text-[10px] text-gray-400 mt-2 leading-relaxed line-clamp-1">
                                 {node?.description}

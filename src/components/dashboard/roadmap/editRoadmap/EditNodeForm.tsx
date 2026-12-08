@@ -65,9 +65,14 @@ const EditNodeForm = ({
                 `}
               >
                 <span>{tab}</span>
-                {tab === "Tasks" && (
+                {tab === "Tasks" && activeNode.task.length > 0 && (
                   <span className="text-[10px]">
                     ({activeNode.task.length})
+                  </span>
+                )}
+                {tab === "Resources" && activeNode.resources.length > 0 && (
+                  <span className="text-[10px]">
+                    ({activeNode.resources.length})
                   </span>
                 )}
               </button>
@@ -92,14 +97,17 @@ const EditNodeForm = ({
             <div className="px-5 py-4">
               <TasksTab
                 activeNode={activeNode}
-                onChange={handleChange}
                 setRoadmapData={setRoadmapData}
               />
             </div>
           )}
           {activeTab === "Resources" && (
             <div className="px-5 py-4">
-              <ResourcesTab activeNode={activeNode} onChange={handleChange} />
+              <ResourcesTab
+                activeNode={activeNode}
+                onChange={handleChange}
+                setRoadmapData={setRoadmapData}
+              />
             </div>
           )}
         </div>

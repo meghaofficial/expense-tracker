@@ -12,11 +12,9 @@ import CircleLoader from "../../../../loaders/CircleLoader";
 
 const TasksTab = ({
   activeNode,
-  onChange,
   setRoadmapData,
 }: {
   activeNode: RoadmapNodeI;
-  onChange: (patch: Partial<RoadmapNodeI>) => void;
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
 }) => {
   const [newTask, setNewTask] = useState("");

@@ -1,8 +1,14 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { ExternalLink, FileText, Plus, Trash2 } from "lucide-react";
+import { useParams } from "react-router-dom";
 import { inputClasses } from "./../../roadmap.constants";
-import type { RoadmapNodeI } from "./../../roadmap.types";
-import SaveButton from "./SaveButton";
+import type {
+  RoadmapNodeI,
+  RoadmapResponseI,
+  RoadmapResource,
+} from "./../../roadmap.types";
+import { axiosPrivate } from "../../../../../api/axios";
+import CircleLoader from "../../../../loaders/CircleLoader";
 
 const generateResourceName = (url: string) => {
   try {
@@ -30,14 +36,36 @@ const generateResourceName = (url: string) => {
 const ResourcesTab = ({
   activeNode,
   onChange,
+  setRoadmapData,
 }: {
   activeNode: RoadmapNodeI;
   onChange: (patch: Partial<RoadmapNodeI>) => void;
+  setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
 }) => {
+  const { id } = useParams();
   const [newResource, setNewResource] = useState({ link_title: "", url: "" });
+  const [adding, setAdding] = useState(false);
+  const [deletingID, setDeletingID] = useState<string | null>(null);
 
-  const resources = activeNode.resources;
-  const canAdd = newResource.link_title.trim() && newResource.url.trim();
+  // Derived from activeNode: no local copy to go stale
+  const resources = activeNode.resources ?? [];
+  const canAdd =
+    newResource.link_title.trim() !== "" && newResource.url.trim() !== "";
+
+  // One place to push server results into activeNode and the node list
+  const syncResources = (updated: RoadmapResource[]) => {
+    onChange({ resources: updated });
+    setRoadmapData((prev) =>
+      prev
+        ? {
+            ...prev,
+            nodes: prev.nodes.map((n) =>
+              n._id === activeNode._id ? { ...n, resources: updated } : n,
+            ),
+          }
+        : prev,
+    );
+  };
 
   const handleUrlChange = (url: string) => {
     setNewResource({
@@ -46,34 +74,58 @@ const ResourcesTab = ({
     });
   };
 
-  const handleAdd = () => {
-    if (!canAdd) return;
+  const handleAddResource = async () => {
+    if (!canAdd || adding) return;
 
+    let parsedUrl: URL;
     try {
-      const parsedUrl = new URL(newResource.url.trim());
-      if (!["http:", "https:"].includes(parsedUrl.protocol)) return;
-
-      // Temporary client-side _id; swap it for the server-generated one after saving.
-      onChange({
-        resources: [
-          ...resources,
-          {
-            _id: crypto.randomUUID(),
-            link_title: newResource.link_title.trim(),
-            url: parsedUrl.href,
-          },
-        ],
-      });
-      setNewResource({ link_title: "", url: "" });
+      parsedUrl = new URL(newResource.url.trim());
     } catch {
-      return;
+      return; // invalid URL
+    }
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) return;
+
+    setAdding(true);
+    try {
+      const response = await axiosPrivate.post(
+        `/api/roadmap/${id}/node/${activeNode._id}/resource`,
+        {
+          link_title: newResource.link_title.trim(),
+          url: parsedUrl.href,
+        },
+      );
+
+      if (response.data.success) {
+        syncResources(response.data.data.node.resources);
+        setNewResource({ link_title: "", url: "" });
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setAdding(false);
     }
   };
 
-  const handleDelete = (resourceID: string) => {
-    onChange({
-      resources: resources.filter((item) => item._id !== resourceID),
-    });
+  const handleDeleteResource = async (
+    resourceID: string,
+    link_title: string,
+  ) => {
+    if (!confirm(`Are you sure you want to delete "${link_title}"?`)) return;
+
+    setDeletingID(resourceID);
+    try {
+      const response = await axiosPrivate.delete(
+        `/api/roadmap/${id}/node/${activeNode._id}/resource/${resourceID}`,
+      );
+
+      if (response.data.success) {
+        syncResources(response.data.data.resources);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setDeletingID(null);
+    }
   };
 
   return (
@@ -98,7 +150,7 @@ const ResourcesTab = ({
             value={newResource.url}
             onChange={(e) => handleUrlChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") handleAdd();
+              if (e.key === "Enter") handleAddResource();
             }}
             placeholder="https://example.com/learn"
             className={inputClasses}
@@ -119,7 +171,7 @@ const ResourcesTab = ({
               }))
             }
             onKeyDown={(e) => {
-              if (e.key === "Enter") handleAdd();
+              if (e.key === "Enter") handleAddResource();
             }}
             placeholder="Resource name"
             className={inputClasses}
@@ -131,12 +183,18 @@ const ResourcesTab = ({
 
         <button
           type="button"
-          onClick={handleAdd}
-          disabled={!canAdd}
+          onClick={handleAddResource}
+          disabled={!canAdd || adding}
           className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-violet-400/40 text-xs text-violet-300 hover:bg-violet-500/10 disabled:opacity-40 transition"
         >
-          <Plus size={14} />
-          Add Resource
+          {adding ? (
+            <CircleLoader />
+          ) : (
+            <>
+              <Plus size={14} />
+              Add Resource
+            </>
+          )}
         </button>
       </div>
 
@@ -169,10 +227,17 @@ const ResourcesTab = ({
 
           <button
             type="button"
-            onClick={() => handleDelete(resource._id)}
-            className="text-gray-500 hover:text-red-400 transition"
+            disabled={deletingID === resource._id}
+            onClick={() =>
+              handleDeleteResource(resource._id, resource.link_title)
+            }
+            className="text-gray-500 hover:text-red-400 transition disabled:opacity-40"
           >
-            <Trash2 size={14} />
+            {deletingID === resource._id ? (
+              <CircleLoader />
+            ) : (
+              <Trash2 size={14} />
+            )}
           </button>
         </div>
       ))}
