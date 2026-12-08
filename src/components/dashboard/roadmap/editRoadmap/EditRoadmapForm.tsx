@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { inputClasses, labelClasses } from "../roadmap.utils";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import type { IconAsset, RoadmapI } from "../roadmap.types";
+import type { IconAsset, RoadmapI, RoadmapResponseI } from "../roadmap.types";
 import RoadmapIconPicker from "../createRoadmap/RoadmapIconPicker";
 import { roadmapDetailsDefault } from "../roadmap.defaults";
 import { axiosPrivate } from "../../../../api/axios";
@@ -9,15 +9,15 @@ import { useNavigate } from "react-router-dom";
 
 const EditRoadmapForm = ({
   initialData,
-  getRoadmapDetails,
   setRoadmapList,
+  setRoadmapData,
 }: {
   initialData: Pick<
     RoadmapI,
     "_id" | "name" | "description" | "icon" | "expected_completion_time"
   >;
-  getRoadmapDetails: () => void;
   setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
+  setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
 }) => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<Omit<RoadmapI, "nodes">>(
@@ -150,8 +150,15 @@ const EditRoadmapForm = ({
       );
 
       if (response.data.success) {
-        await getRoadmapDetails();
-        // await getRoadmaps();
+        const updated = response.data.data;
+        setRoadmapData((prev) => (prev ? { ...prev, ...updated } : prev));
+        setRoadmapList((prev) =>
+          prev.map((item) =>
+            item._id === updated._id ? { ...item, ...updated } : item,
+          ),
+        );
+
+        setIconChanged(false);
       }
       setIconChanged(false);
     } catch (err: any) {

@@ -14,6 +14,7 @@ import EditRoadmap from "./editRoadmap/EditRoadmap";
 import { axiosPrivate } from "../../../api/axios";
 import { Icon } from "@iconify/react";
 import type { RoadmapI } from "./roadmap.types";
+import { getRemainingTime } from "./roadmap.utils";
 
 const RoadmapMainComponent = () => {
   const [activeRoadmap, setActiveRoadmap] = useState("");
@@ -207,6 +208,21 @@ const RoadmapMainComponent = () => {
                           ? "Empty"
                           : `${roadmap.nodes_count === 1 ? `${roadmap.nodes_count} Topic` : `${roadmap.nodes_count} Topics`}`}
                       </p>
+
+                      <p
+                        className="text-[8px] text-gray-500"
+                        title={
+                          getRemainingTime(
+                            roadmap.createdAt,
+                            roadmap.expected_completion_time,
+                          ) ?? "No deadline"
+                        }
+                      >
+                        {getRemainingTime(
+                          roadmap.createdAt,
+                          roadmap.expected_completion_time,
+                        ) ?? "No deadline"}
+                      </p>
                     </div>
 
                     {/* MORE OPTIONS */}
@@ -298,7 +314,6 @@ const RoadmapMainComponent = () => {
         {showComp === "EDIT" && (
           <EditRoadmap
             isSidebarOpen={isSidebarOpen}
-            // getRoadmaps={getRoadmaps}
             setRoadmapList={setRoadmapList}
           />
         )}

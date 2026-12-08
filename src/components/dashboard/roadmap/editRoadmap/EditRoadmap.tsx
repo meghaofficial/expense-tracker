@@ -117,7 +117,7 @@ const EditRoadmap = ({
         {formStates === states[2] && (
           <EditRoadmapForm
             initialData={initialData}
-            getRoadmapDetails={getRoadmapDetails}
+            setRoadmapData={setRoadmapData}
             setRoadmapList={setRoadmapList}
           />
         )}
