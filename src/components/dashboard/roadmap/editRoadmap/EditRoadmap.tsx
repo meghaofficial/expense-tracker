@@ -12,14 +12,13 @@ import {
   type RoadmapI,
 } from "../roadmap.types";
 import { roadmapNodeDefault } from "../roadmap.defaults";
+import type { TabName } from "../roadmap.constants";
 
 const EditRoadmap = ({
   isSidebarOpen,
-  // getRoadmaps,
   setRoadmapList,
 }: {
   isSidebarOpen: boolean;
-  // getRoadmaps: () => void;
   setRoadmapList: Dispatch<SetStateAction<RoadmapI[]>>;
 }) => {
   const { id } = useParams();
@@ -45,6 +44,7 @@ const EditRoadmap = ({
     category: "",
     expected_completion_time: { value: 90, unit: "days" },
   });
+  const [activeTab, setActiveTab] = useState<TabName>("Details");
 
   const getRoadmapDetails = async () => {
     if (!id) return;
@@ -96,37 +96,29 @@ const EditRoadmap = ({
             roadmapData={roadmapData}
             formStates={formStates}
             setFormStates={setFormStates}
+            setActiveTab={setActiveTab}
           />
         )}
       </div>
       <div className="w-[35%]">
-        {formStates === states[0] && (
+        {(formStates === states[0] || formStates === states[1]) && (
           <EditNodeForm
-            node={roadmapNodeDefault}
+            activeNode={activeNode}
             order={
               activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
             }
             setRoadmapData={setRoadmapData}
             setRoadmapList={setRoadmapList}
             setActiveNode={setActiveNode}
-          />
-        )}
-        {formStates === states[1] && (
-          <EditNodeForm
-            node={activeNode}
-            order={
-              activeNode._id ? activeNode.order : roadmapData?.nodes.length || 0
-            }
-            setRoadmapData={setRoadmapData}
-            setRoadmapList={setRoadmapList}
-            setActiveNode={setActiveNode}
+            setFormStates={setFormStates}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
           />
         )}
         {formStates === states[2] && (
           <EditRoadmapForm
             initialData={initialData}
             getRoadmapDetails={getRoadmapDetails}
-            // getRoadmaps={getRoadmaps}
             setRoadmapList={setRoadmapList}
           />
         )}

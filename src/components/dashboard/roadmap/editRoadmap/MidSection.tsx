@@ -5,6 +5,7 @@ import { states } from "../roadmap.utils";
 import type { RoadmapNodeI, RoadmapResponseI } from "../roadmap.types";
 import { statusDotStyles, statusStyles } from "../../../../css";
 import { roadmapNodeDefault } from "../roadmap.defaults";
+import type { TabName } from "../roadmap.constants";
 
 const MidSection = ({
   setActiveNode,
@@ -13,6 +14,7 @@ const MidSection = ({
   setFormStates,
   roadmapData,
   formStates,
+  setActiveTab,
 }: {
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   activeNode: RoadmapNodeI;
@@ -20,6 +22,7 @@ const MidSection = ({
   setFormStates: Dispatch<SetStateAction<string>>;
   roadmapData: RoadmapResponseI | null;
   formStates: string;
+  setActiveTab: Dispatch<SetStateAction<TabName>>;
 }) => {
   return (
     <div className="w-full bg-[#101015] pt-4">
@@ -93,46 +96,27 @@ const MidSection = ({
 
         {/* Right Actions */}
         <div className="flex items-center gap-3 shrink-0">
-          {/* <button
-            className="flex items-center gap-1 p-1 rounded-lg text-sm font-medium text-white bg-violet-600 border border-violet-400/40 hover:bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.2)] transition-all"
-            onClick={() => setActiveNodeID("")}
-            title="Edit"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {(roadmapData?.nodes ?? [])?.length > 0 && (
+            <button
+              onClick={() => setFormStates(states[0])}
+              className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
+              title="Add Node"
             >
-              <path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z" />
-            </svg>
-          </button> */}
-          {(roadmapData?.nodes ?? [])?.length > 0 &&
-            formStates !== states[0] && (
-              <button
-                onClick={() => setFormStates(states[0])}
-                className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
-                title="Add Node"
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span className="text-[12px]">Add Node</span>
-              </button>
-            )}
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span className="text-[12px]">Add Node</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -142,6 +126,7 @@ const MidSection = ({
         activeNode={activeNode}
         setActiveNode={setActiveNode}
         setFormStates={setFormStates}
+        setActiveTab={setActiveTab}
       />
     </div>
   );

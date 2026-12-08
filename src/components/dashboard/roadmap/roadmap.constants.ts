@@ -46,7 +46,7 @@ export const accentColors = [
 
 export const DEFAULT_ACCENT = accentColors[0].value;
 
-export const TABS = ["Details", "Tasks", "Resources", "Settings"] as const;
+export const TABS = ["Details", "Tasks", "Resources"] as const;
 export type TabName = (typeof TABS)[number];
 
 export const inputClasses = `

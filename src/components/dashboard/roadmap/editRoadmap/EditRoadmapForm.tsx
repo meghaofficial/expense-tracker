@@ -180,7 +180,6 @@ const EditRoadmapForm = ({
 
       if (response.data.success) {
         navigate("/roadmap");
-        // await getRoadmaps();
       }
     } catch (error) {
       console.error("Delete roadmap error:", error);

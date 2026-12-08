@@ -2,64 +2,37 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { inputClasses } from "./../../roadmap.constants";
 import type {
-  NodeTabProps,
+  RoadmapNodeI,
   RoadmapResponseI,
   RoadmapTask,
 } from "./../../roadmap.types";
-import SaveButton from "./SaveButton";
 import { axiosPrivate } from "../../../../../api/axios";
 import { useParams } from "react-router-dom";
 import CircleLoader from "../../../../loaders/CircleLoader";
 
 const TasksTab = ({
-  node,
+  activeNode,
   onChange,
-  onSave,
   setRoadmapData,
-}: NodeTabProps & {
+}: {
+  activeNode: RoadmapNodeI;
+  onChange: (patch: Partial<RoadmapNodeI>) => void;
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
 }) => {
   const [newTask, setNewTask] = useState("");
   const [loading, setLoading] = useState(false);
   const { id } = useParams();
 
-  // const tasks = node.task;
   const [tasks, setTasks] = useState<RoadmapTask[]>([]);
   const completedTasks = tasks.filter((task) => task.completed).length;
   const progress = tasks.length ? (completedTasks / tasks.length) * 100 : 0;
   const [togglingID, setTogglingID] = useState<string | null>(null);
 
-  // const handleToggle = (taskID: string) => {
-  //   onChange({
-  //     task: tasks.map((task) =>
-  //       task._id === taskID ? { ...task, completed: !task.completed } : task,
-  //     ),
-  //   });
-  // };
-
-  // const handleAdd = () => {
-  //   const name = newTask.trim();
-  //   if (!name) return;
-
-  //   // Temporary client-side _id; swap it for the server-generated one after saving.
-  //   onChange({
-  //     task: [
-  //       ...tasks,
-  //       { _id: crypto.randomUUID(), task_name: name, completed: false },
-  //     ],
-  //   });
-  //   setNewTask("");
-  // };
-
-  // const handleDelete = (taskID: string) => {
-  //   onChange({ task: tasks.filter((task) => task._id !== taskID) });
-  // };
-
   const handleAddTask = async () => {
     setLoading(true);
     try {
       const response = await axiosPrivate.post(
-        `/api/roadmap/${id}/node/${node._id}/task`,
+        `/api/roadmap/${id}/node/${activeNode._id}/task`,
         {
           task_name: newTask.trim(),
         },
@@ -77,7 +50,7 @@ const TasksTab = ({
           return {
             ...prev,
             nodes: prev.nodes.map((n) =>
-              n._id === node._id ? { ...n, task: updatedTasksList } : n,
+              n._id === activeNode._id ? { ...n, task: updatedTasksList } : n,
             ),
           };
         });
@@ -97,7 +70,7 @@ const TasksTab = ({
     setLoading(true);
     try {
       const response = await axiosPrivate.delete(
-        `/api/roadmap/${id}/node/${node._id}/task/${taskID}`,
+        `/api/roadmap/${id}/node/${activeNode._id}/task/${taskID}`,
       );
 
       if (response.data.success) {
@@ -110,7 +83,7 @@ const TasksTab = ({
           return {
             ...prev,
             nodes: prev.nodes.map((n) =>
-              n._id === node._id ? { ...n, task: updatedTasksList } : n,
+              n._id === activeNode._id ? { ...n, task: updatedTasksList } : n,
             ),
           };
         });
@@ -126,7 +99,7 @@ const TasksTab = ({
     setTogglingID(taskID);
     try {
       const response = await axiosPrivate.patch(
-        `/api/roadmap/${id}/node/${node._id}/task/${taskID}`,
+        `/api/roadmap/${id}/node/${activeNode._id}/task/${taskID}`,
         { completed: !completed },
       );
 
@@ -143,10 +116,10 @@ const TasksTab = ({
   };
 
   useEffect(() => {
-    if (node) {
-      setTasks(node.task);
+    if (activeNode) {
+      setTasks(activeNode.task);
     }
-  }, [node]);
+  }, [activeNode]);
 
   return (
     <div className="space-y-4">

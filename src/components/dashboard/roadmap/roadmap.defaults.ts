@@ -1,13 +1,5 @@
 import type { DurationUnit, RoadmapI, RoadmapIconType } from "./roadmap.types";
 
-// export const roadmapFormDefault = {
-//   name: "",
-//   description: "",
-//   icon: { value: "lucide:code-2", icon_type: "icon" },
-//   category: "",
-//   expected_completion_time: { value: 90, unit: "days" },
-// };
-
 export const roadmapDetailsDefault: RoadmapI = {
   name: "",
   description: "",

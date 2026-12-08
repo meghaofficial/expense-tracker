@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ExternalLink, FileText, Plus, Trash2 } from "lucide-react";
 import { inputClasses } from "./../../roadmap.constants";
-import type { NodeTabProps } from "./../../roadmap.types";
+import type { RoadmapNodeI } from "./../../roadmap.types";
 import SaveButton from "./SaveButton";
 
 const generateResourceName = (url: string) => {
@@ -27,10 +27,16 @@ const generateResourceName = (url: string) => {
   }
 };
 
-const ResourcesTab = ({ node, onChange, onSave }: NodeTabProps) => {
+const ResourcesTab = ({
+  activeNode,
+  onChange,
+}: {
+  activeNode: RoadmapNodeI;
+  onChange: (patch: Partial<RoadmapNodeI>) => void;
+}) => {
   const [newResource, setNewResource] = useState({ link_title: "", url: "" });
 
-  const resources = node.resources;
+  const resources = activeNode.resources;
   const canAdd = newResource.link_title.trim() && newResource.url.trim();
 
   const handleUrlChange = (url: string) => {
@@ -170,8 +176,6 @@ const ResourcesTab = ({ node, onChange, onSave }: NodeTabProps) => {
           </button>
         </div>
       ))}
-
-      <SaveButton onClick={onSave} />
     </div>
   );
 };

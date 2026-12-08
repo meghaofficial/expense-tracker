@@ -109,9 +109,3 @@ export interface GetRoadmapResponseI {
   message: string;
   data: RoadmapResponseI;
 }
-
-export interface NodeTabProps {
-  node: RoadmapNodeI;
-  onChange: (patch: Partial<RoadmapNodeI>) => void;
-  onSave?: () => void;
-}

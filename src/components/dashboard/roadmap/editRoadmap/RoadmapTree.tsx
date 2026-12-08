@@ -10,17 +10,20 @@ import { motion, Reorder, useDragControls } from "framer-motion";
 import type { RoadmapNodeI } from "../roadmap.types";
 import { getNodeStyles, states } from "../roadmap.utils";
 import { roadmapNodeDefault } from "../roadmap.defaults";
+import type { TabName } from "../roadmap.constants";
 
 const RoadmapTree = ({
   nodes,
   activeNode,
   setActiveNode,
   setFormStates,
+  setActiveTab,
 }: {
   nodes: RoadmapNodeI[];
   activeNode: RoadmapNodeI;
   setActiveNode: Dispatch<SetStateAction<RoadmapNodeI>>;
   setFormStates: Dispatch<SetStateAction<string>>;
+  setActiveTab: Dispatch<SetStateAction<TabName>>;
 }) => {
   const getNodeStatus = (progress: any) => {
     if (progress === 100) return "completed";
@@ -98,7 +101,7 @@ const RoadmapTree = ({
       ) : (
         <div
           onClick={() => setActiveNode(roadmapNodeDefault)}
-          className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-130px)]"
+          className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-150px)]"
         >
           {/* Background Dots */}
           <div
@@ -174,8 +177,9 @@ const RoadmapTree = ({
                           // onClick={() => setActiveNode(node)}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setActiveNode(node);
                             setFormStates(states[1]);
+                            setActiveNode(node);
+                            setActiveTab("Details");
                           }}
                         >
                           {/* Drag Handle */}
