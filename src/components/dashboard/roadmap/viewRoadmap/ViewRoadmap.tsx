@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
-  Share2,
   Pencil,
-  MoreHorizontal,
   Network,
   BookOpen,
-  NotebookPen,
   Check,
   ChevronDown,
   ChevronRight,
@@ -34,7 +31,7 @@ type NodeStatus = "Completed" | "In Progress" | "Not Started";
 const tabs = [
   { name: "Roadmap" as const, icon: Network },
   { name: "Resources" as const, icon: BookOpen },
-  { name: "Notes" as const, icon: NotebookPen },
+  // { name: "Notes" as const, icon: NotebookPen },
 ];
 
 // ---------- helpers ----------
@@ -86,6 +83,7 @@ const formatDate = (date?: string) =>
 
 const ViewRoadmap = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [roadmap, setRoadmap] = useState<RoadmapResponseI | null>(null);
   const [loading, setLoading] = useState(true);
@@ -353,28 +351,29 @@ const ViewRoadmap = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
+            {/* <button
               type="button"
               className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 text-xs text-gray-200 hover:bg-white/5 transition"
             >
               <Share2 size={14} />
               Share
-            </button>
+            </button> */}
 
             <button
               type="button"
               className="flex items-center gap-2 px-3 py-2 rounded-lg bg-linear-to-r from-violet-600 to-indigo-600 border border-violet-400/30 text-xs font-medium hover:brightness-110 transition"
+              onClick={() => navigate(`/roadmap/${id}/edit`)}
             >
               <Pencil size={14} />
               Edit Roadmap
             </button>
 
-            <button
+            {/* <button
               type="button"
               className="p-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5"
             >
               <MoreHorizontal size={17} />
-            </button>
+            </button> */}
           </div>
         </div>
 

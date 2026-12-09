@@ -6,6 +6,7 @@ import type { RoadmapNodeI, RoadmapResponseI } from "../roadmap.types";
 import { statusDotStyles, statusStyles } from "../../../../css";
 import { roadmapNodeDefault } from "../roadmap.defaults";
 import type { TabName } from "../roadmap.constants";
+import { useNavigate, useParams } from "react-router-dom";
 
 const MidSection = ({
   setActiveNode,
@@ -24,6 +25,9 @@ const MidSection = ({
   setRoadmapData: Dispatch<SetStateAction<RoadmapResponseI | null>>;
   setActiveTab: Dispatch<SetStateAction<TabName>>;
 }) => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+
   return (
     <div className="w-full bg-[#101015] pt-4">
       {/* Top Section */}
@@ -50,7 +54,10 @@ const MidSection = ({
             {/* Details */}
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-base text-[13px] font-semibold text-white truncate">
+                <h2
+                  className="text-base text-[13px] font-semibold text-white truncate cursor-pointer"
+                  onClick={() => navigate(`/roadmap/${id}`)}
+                >
                   {roadmapData?.name}
                 </h2>
                 {/* status */}
