@@ -190,7 +190,6 @@ const ManualForm = ({ getRoadmaps }: { getRoadmaps: () => void }) => {
         <label className="flex items-center gap-2 text-sm font-medium text-gray-200 mb-2">
           <CalendarDays size={16} />
           Expected completion time
-          <span className="text-xs text-gray-500">(optional)</span>
         </label>
 
         <div className="grid grid-cols-[1fr_1fr] gap-3">

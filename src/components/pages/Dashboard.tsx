@@ -189,7 +189,7 @@ const Dashboard = () => {
           />
 
           <div
-            className={`${activeTab === "roadmap" ? "lg:pl-12 lg:pr-px" : "lg:pl-16 lg:pr-4"} overflow-x-hidden transition-all duration-300`}
+            className={`${activeTab === "roadmap" || activeTab === "plan" ? "lg:pl-12 lg:pr-px" : "lg:pl-16 lg:pr-4"} overflow-x-hidden transition-all duration-300`}
           >
             {dashLoading || activeSubsLoading ? (
               <div className="flex items-center justify-center h-screen">
