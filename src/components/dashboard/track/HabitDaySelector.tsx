@@ -56,9 +56,6 @@ const HabitDaySelector = ({
 
   const [pastDates, setPastDates] = useState<number[]>([]);
 
-  // console.log("blockedWeekdays", blockedWeekdays);
-  console.log("blockedDates", blockedDates);
-
   // Sync incoming configuration
   useEffect(() => {
     setBlockedWeekdays(initialBlockedWeekdays);
@@ -117,28 +114,24 @@ const HabitDaySelector = ({
   // Toggle recurring weekday
   const toggleWeekday = (weekday: number) => {
     if (!todayDate) return;
-    const dates = normalizedDates.filter((date) => {
-      const d = new Date(date);
-      const day = d.getUTCDate();
-
-      return d.getUTCDay() === weekday && day > todayDate;
-    });
-
-    if (dates.length === 0) return;
 
     setBlockedWeekdays((prev) => {
       const selectedWeekdays = getSelectedWeekdays(prev);
 
+      // Deselect: remove every date of this weekday, past ones included
       if (selectedWeekdays.has(weekday)) {
-        return prev.filter((date) => {
-          const d = new Date(date);
-          return d.getUTCDay() !== weekday || d.getUTCDate() <= todayDate;
-        });
+        return prev.filter((date) => new Date(date).getUTCDay() !== weekday);
       }
 
       if (selectedWeekdays.size >= 6) return prev;
 
-      return [...new Set([...prev, ...dates])].sort();
+      // Select: block only upcoming dates
+      const upcoming = normalizedDates.filter((date) => {
+        const d = new Date(date);
+        return d.getUTCDay() === weekday && d.getUTCDate() > todayDate;
+      });
+
+      return [...new Set([...prev, ...upcoming])].sort();
     });
   };
 
