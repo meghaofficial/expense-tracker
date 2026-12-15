@@ -8,16 +8,16 @@ import {
 import { Zap, Check, GripVertical, Plus, Flag, Layers } from "lucide-react";
 import { motion, Reorder, useDragControls } from "framer-motion";
 import type { RoadmapNodeI, RoadmapResponseI } from "../roadmap.types";
-import { states } from "../roadmap.utils";
 import { roadmapNodeDefault } from "../roadmap.defaults";
 import {
   DEFAULT_ACCENT,
   iconOptions,
-  withAlpha,
+  states,
   type TabName,
 } from "../roadmap.constants";
 import { axiosPrivate } from "../../../../api/axios";
 import { useParams } from "react-router-dom";
+import { withAlpha } from "../roadmap.utils";
 
 const RoadmapTree = ({
   nodes,
@@ -43,14 +43,8 @@ const RoadmapTree = ({
   const { id } = useParams();
 
   // Reordering logic
-
   const [orderedNodes, setOrderedNodes] = useState<RoadmapNodeI[]>(nodes);
-
   const [draggedNodeID, setDraggedNodeID] = useState<string | null>(null);
-  // const [highlightedNodeID, setHighlightedNodeID] = useState<string | null>(
-  //   null,
-  // );
-
   const draggedIndexRef = useRef<number>(-1);
 
   useEffect(() => {
@@ -99,9 +93,7 @@ const RoadmapTree = ({
     const changed = finalOrder.some((n, i) => n._id !== nodes[i]?._id);
 
     setDraggedNodeID(null);
-    // setHighlightedNodeID(null);
     draggedIndexRef.current = -1;
-
     if (changed) handleReorderNodes(finalOrder);
   };
 
@@ -136,22 +128,25 @@ const RoadmapTree = ({
   };
 
   return (
-    <div>
+    <div className="h-full">
       {nodes.length <= 0 ? (
         <div className="relative w-full flex items-center justify-center py-5 px-10 h-[calc(100vh-130px)]">
           <button
             onClick={() => setFormStates(states[0])}
-            className=" flex items-center gap-3 px-6 py-4 rounded-xl border border-dashed border-violet-400/40 bg-violet-500/5 text-violet-300 hover:bg-violet-500/10 hover:border-violet-400/70 transition-colors duration-200 "
+            className=" flex items-center gap-3 px-4 py-2 rounded-xl border border-dashed border-violet-400/40 bg-violet-500/5 text-violet-300 hover:bg-violet-500/10 hover:border-violet-400/70 transition-colors duration-200 "
           >
             <Plus size={20} />
 
-            <span className="text-sm font-medium">Add Your First Node</span>
+            <span className="text-[12px] font-medium">Add Your First Node</span>
           </button>
         </div>
       ) : (
         <div
-          onClick={() => setActiveNode(roadmapNodeDefault)}
-          className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-150px)]"
+          onClick={() => {
+            setActiveNode(roadmapNodeDefault);
+            setActiveTab("Details");
+          }}
+          className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-130px)]"
         >
           {/* Background Dots */}
           <div
@@ -165,7 +160,7 @@ const RoadmapTree = ({
           <div className="relative max-w-5xl mx-auto">
             {/* START */}
             <div className="flex justify-center relative z-20 mb-5">
-              <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white shadow-[0_0_12px_rgba(139,92,246,0.2)]">
+              <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white">
                 <span className="text-violet-300">▶</span>
                 START
               </div>
@@ -365,7 +360,7 @@ const RoadmapTree = ({
 
             {/* FINISH */}
             <div className="relative z-20 flex justify-center mt-6">
-              <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white shadow-[0_0_12px_rgba(139,92,246,0.2)]">
+              <div className="flex items-center gap-2 px-5 py-1.5 rounded-full border border-violet-400/70 bg-[#211936] text-xs font-semibold text-white">
                 <Flag size={13} className="text-violet-400" />
                 FINISH
               </div>

@@ -17,13 +17,14 @@ import {
   Lock,
 } from "lucide-react";
 import { axiosPrivate } from "../../../../api/axios"; // adjust path
-import { DEFAULT_ACCENT, iconOptions, withAlpha } from "./../roadmap.constants"; // adjust path
-import { getRemainingTime } from "./../roadmap.utils"; // adjust path
+import { DEFAULT_ACCENT, iconOptions } from "./../roadmap.constants"; // adjust path
+import { getRemainingTime, withAlpha } from "./../roadmap.utils"; // adjust path
 import type {
   GetRoadmapResponseI,
   RoadmapNodeI,
   RoadmapResponseI,
 } from "./../roadmap.types"; // adjust path
+import Button from "../../../shared/Button";
 
 type RoadmapTab = "Roadmap" | "Resources" | "Notes";
 type NodeStatus = "Completed" | "In Progress" | "Not Started";
@@ -359,14 +360,23 @@ const ViewRoadmap = () => {
               Share
             </button> */}
 
-            <button
+            {/* <button
               type="button"
               className="flex items-center gap-2 px-3 py-2 rounded-lg bg-linear-to-r from-violet-600 to-indigo-600 border border-violet-400/30 text-xs font-medium hover:brightness-110 transition"
               onClick={() => navigate(`/roadmap/${id}/edit`)}
             >
               <Pencil size={14} />
               Edit Roadmap
-            </button>
+            </button> */}
+            <Button
+              type="gradient"
+              onClick={() => navigate(`/roadmap/${id}/edit`)}
+            >
+              <span className="flex items-center gap-1">
+                <Pencil size={14} />
+                Edit Roadmap
+              </span>
+            </Button>
 
             {/* <button
               type="button"

@@ -15,6 +15,7 @@ import { axiosPrivate } from "../../../api/axios";
 import { Icon } from "@iconify/react";
 import type { RoadmapI } from "./roadmap.types";
 import { getRemainingTime } from "./roadmap.utils";
+import Button from "../../shared/Button";
 
 const RoadmapMainComponent = () => {
   const [activeRoadmap, setActiveRoadmap] = useState("");
@@ -276,17 +277,20 @@ const RoadmapMainComponent = () => {
 
           {/* CREATE ROADMAP BUTTON */}
           {showAddRoadmapBtn && (
-            <div className="p-3 shrink-0 border-t border-white/10">
-              <button
+            <div className="p-3 shrink-0 border-t border-white/10 flex">
+              <Button
+                type="solid"
                 onClick={() => {
                   setActiveRoadmap("");
                   navigate("/roadmap");
                 }}
-                className="flex items-center cursor-pointer w-full justify-center gap-2 px-5 py-2 rounded-xl text-sm font-medium text-white bg-linear-to-b from-[#29243e] to-[#171525] border border-violet-400/80 transition-all duration-200"
+                fullWidth={true}
               >
-                <Plus size={15} />
-                <span className="text-[13px]">Create Roadmap</span>
-              </button>
+                <span className="flex items-center gap-1">
+                  <Plus size={15} />
+                  <span className="text-[12px]">Create Roadmap</span>
+                </span>
+              </Button>
             </div>
           )}
         </div>

@@ -1,7 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { ExternalLink, FileText, Plus, Trash2 } from "lucide-react";
 import { useParams } from "react-router-dom";
-import { inputClasses } from "./../../roadmap.constants";
 import type {
   RoadmapNodeI,
   RoadmapResponseI,
@@ -9,6 +8,7 @@ import type {
 } from "./../../roadmap.types";
 import { axiosPrivate } from "../../../../../api/axios";
 import CircleLoader from "../../../../loaders/CircleLoader";
+import { inputClasses } from "../../roadmap.styles";
 
 const generateResourceName = (url: string) => {
   try {

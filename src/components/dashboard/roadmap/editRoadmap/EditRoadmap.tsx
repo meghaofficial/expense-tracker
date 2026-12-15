@@ -1,7 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import MidSection from "./MidSection";
 import EditNodeForm from "./EditNodeForm";
-import { states } from "../roadmap.utils";
 import EditRoadmapForm from "./EditRoadmapForm";
 import { useParams } from "react-router-dom";
 import { axiosPrivate } from "../../../../api/axios";
@@ -12,7 +11,7 @@ import {
   type RoadmapI,
 } from "../roadmap.types";
 import { roadmapNodeDefault } from "../roadmap.defaults";
-import type { TabName } from "../roadmap.constants";
+import { states, type TabName } from "../roadmap.constants";
 
 const EditRoadmap = ({
   isSidebarOpen,
@@ -84,7 +83,7 @@ const EditRoadmap = ({
   }, [id]);
 
   return (
-    <div className="flex">
+    <div className="flex h-full">
       <div className="w-[65%]">
         {loading ? (
           <MidSectionSkeleton />

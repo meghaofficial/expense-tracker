@@ -1,6 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
-import { inputClasses } from "./../../roadmap.constants";
 import type {
   RoadmapNodeI,
   RoadmapResponseI,
@@ -9,6 +8,7 @@ import type {
 import { axiosPrivate } from "../../../../../api/axios";
 import { useParams } from "react-router-dom";
 import CircleLoader from "../../../../loaders/CircleLoader";
+import { inputClasses } from "../../roadmap.styles";
 
 const TasksTab = ({
   activeNode,

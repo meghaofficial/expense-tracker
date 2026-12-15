@@ -1,11 +1,13 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { inputClasses, labelClasses } from "../roadmap.utils";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import type { IconAsset, RoadmapI, RoadmapResponseI } from "../roadmap.types";
 import RoadmapIconPicker from "../createRoadmap/RoadmapIconPicker";
 import { roadmapDetailsDefault } from "../roadmap.defaults";
 import { axiosPrivate } from "../../../../api/axios";
 import { useNavigate } from "react-router-dom";
+import Input from "../../../shared/Input";
+import { inputClasses } from "../roadmap.styles";
+import Button from "../../../shared/Button";
 
 const EditRoadmapForm = ({
   initialData,
@@ -186,6 +188,9 @@ const EditRoadmapForm = ({
       );
 
       if (response.data.success) {
+        setRoadmapList((prev) =>
+          prev.filter((item) => item._id !== initialData._id),
+        );
         navigate("/roadmap");
       }
     } catch (error) {
@@ -196,8 +201,8 @@ const EditRoadmapForm = ({
   };
 
   return (
-    <div className="w-full min-h-full bg-[#101117] border-l border-white/10 text-white">
-      <form onSubmit={handleSubmit} className="max-w-2xl">
+    <div className="w-full h-full bg-[#101117] border-l border-white/10 text-white">
+      <form onSubmit={handleSubmit} className="max-w-2xl h-full">
         <div className="p-5 h-[calc(100vh-120px)] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between mb-4">
@@ -218,90 +223,70 @@ const EditRoadmapForm = ({
           </div>
 
           {/* Title */}
-          <div className="mb-5">
-            <label className={labelClasses}>
-              Title <span className="text-red-400">*</span>
-            </label>
-
-            <input
-              value={formData.name}
-              onChange={(e) =>
-                handleChange("name", e.target.value.slice(0, 50))
-              }
-              placeholder="Enter roadmap title"
-              required
-              className={inputClasses}
-            />
-          </div>
+          <Input
+            label="Roadmap Name"
+            value={formData.name}
+            onChange={(value) => handleChange("name", value)}
+            placeholder="Enter roadmap name"
+            required
+            // error={errors.name}
+          />
 
           {/* Description */}
-          <div className="mb-3">
-            <label className={labelClasses}>Description</label>
-
-            <textarea
-              value={formData.description}
-              onChange={(e) =>
-                handleChange("description", e.target.value.slice(0, 150))
-              }
-              placeholder="Describe what this roadmap covers..."
-              rows={3}
-              className={inputClasses}
-            />
-          </div>
+          <Input
+            type="textarea"
+            label="Description"
+            value={formData.description}
+            onChange={(value) => handleChange("description", value)}
+            placeholder="Describe what this roadmap covers..."
+            rows={3}
+            maxLength={150}
+          />
 
           {/* Expected Duration */}
-          <div>
-            <label className={labelClasses}>Expected Duration</label>
+          <Input
+            type="group"
+            label="Expected Duration"
+            description="Set a realistic deadline for achieving your goal. You can use decimal values, such as 1.5 years."
+          >
+            <input
+              type="number"
+              min="0.1"
+              step="any"
+              value={formData.expected_completion_time.value}
+              onChange={(e) =>
+                handleChange("expected_completion_time", {
+                  ...formData.expected_completion_time,
+                  value: Number(e.target.value),
+                })
+              }
+              placeholder="Enter duration"
+              className={inputClasses}
+            />
 
-            <div className="grid grid-cols-[1fr_1fr] gap-3">
-              <div>
-                <input
-                  type="number"
-                  min="0.1"
-                  step="any"
-                  value={formData.expected_completion_time.value}
-                  onChange={(e) =>
-                    handleChange("expected_completion_time", {
-                      ...formData.expected_completion_time,
-                      value: Number(e.target.value),
-                    })
-                  }
-                  placeholder="Enter duration"
-                  className={inputClasses}
-                />
-              </div>
-
-              <div className="relative">
-                <select
-                  value={formData.expected_completion_time.unit}
-                  onChange={(e) =>
-                    handleChange("expected_completion_time", {
-                      ...formData.expected_completion_time,
-                      unit: e.target.value,
-                    })
-                  }
-                  className={inputClasses}
-                >
-                  <option value="days">Days</option>
-                  <option value="weeks">Weeks</option>
-                  <option value="months">Months</option>
-                  <option value="years">Years</option>
-                </select>
-              </div>
-            </div>
-
-            <p className="text-xs text-gray-500 mt-2">
-              Set a realistic deadline for achieving your goal. You can use
-              decimal values, such as 1.5 years.
-            </p>
-          </div>
+            <select
+              value={formData.expected_completion_time.unit}
+              onChange={(e) =>
+                handleChange("expected_completion_time", {
+                  ...formData.expected_completion_time,
+                  unit: e.target.value,
+                })
+              }
+              className={inputClasses}
+            >
+              <option value="days">Days</option>
+              <option value="weeks">Weeks</option>
+              <option value="months">Months</option>
+              <option value="years">Years</option>
+            </select>
+          </Input>
 
           {error && <p className="text-xs text-red-400 mt-4">{error}</p>}
         </div>
 
         {/* Footer Actions */}
         <div className="shrink-0 px-3 py-3 border-t border-white/10 bg-[#101117] flex items-center gap-2 p-5">
-          <button
+          {/* <button
             type="button"
             disabled={deleteLoading}
             className="w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg border border-[#414251] text-xs font-medium text-gray-200 hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400 transition-all"
@@ -309,15 +294,23 @@ const EditRoadmapForm = ({
           >
             <Trash2 size={15} />
             {deleteLoading ? "Deleting..." : "Delete"}
-          </button>
+          </button> */}
+          <Button type="delete" onClick={handleDelete} fullWidth={true}>
+            <span className="flex items-center gap-1">
+              <Trash2 size={15} />
+              {deleteLoading ? "Deleting..." : "Delete"}
+            </span>
+          </Button>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-linear-to-r from-violet-600 to-purple-600 border border-violet-400/40 text-xs text-white shadow-[0_0_12px_rgba(139,92,246,0.2)] hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-lg px-3.5 py-1.5 font-medium transition-colors border border-violet-500 bg-violet-600 text-white hover:bg-violet-500 text-[11px] flex flex-1 items-center justify-center"
           >
-            <Pencil size={13} />
-            {isSubmitting ? "Updating..." : "Update"}
+            <span className="flex items-center gap-1">
+              <Pencil size={13} />
+              {isSubmitting ? "Updating..." : "Update"}
+            </span>
           </button>
         </div>
       </form>

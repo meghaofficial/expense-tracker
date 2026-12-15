@@ -36,7 +36,7 @@ const CreateRoadmap = ({
               className={`relative text-left p-4 rounded-xl border transition-all duration-200
               ${
                 mode === "manual"
-                  ? "border-violet-400 bg-violet-500/10 shadow-[0_0_16px_rgba(139,92,246,0.15)]"
+                  ? "border-violet-400 bg-violet-500/10"
                   : "border-white/15 bg-[#14151e] hover:border-white/30"
               }`}
             >
@@ -67,15 +67,15 @@ const CreateRoadmap = ({
               className={`relative text-left p-4 rounded-xl border transition-all duration-200
               ${
                 mode === "ai"
-                  ? "border-violet-400 bg-linear-to-br from-violet-500/15 to-purple-500/5 shadow-[0_0_20px_rgba(139,92,246,0.25)]"
+                  ? "border-violet-400 bg-linear-to-br from-violet-500/15 to-purple-500/5"
                   : "border-white/15 bg-[#14151e] hover:border-white/30"
               }`}
             >
-              {mode === "ai" && (
+              {/* {mode === "ai" && (
                 <span className="absolute top-3 right-3 text-[10px] font-medium text-white bg-violet-600 border border-violet-400/50 px-2 py-1 rounded-full">
                   Recommended
                 </span>
-              )}
+              )} */}
 
               <div className="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/20 flex items-center justify-center mb-3">
                 <Sparkles size={22} className="text-purple-300" />
@@ -89,6 +89,12 @@ const CreateRoadmap = ({
                 Describe your goal and let AI create a structured roadmap for
                 you.
               </p>
+
+              {mode === "ai" && (
+                <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-violet-500 flex items-center justify-center">
+                  <Check size={12} />
+                </div>
+              )}
             </button>
           </div>
 

@@ -144,25 +144,29 @@ export const DEFAULT_ACCENT = accentColors[0].value;
 export const TABS = ["Details", "Tasks", "Resources"] as const;
 export type TabName = (typeof TABS)[number];
 
-export const inputClasses = `
-  w-full bg-[#191a24] border border-[#414251]
-  rounded-lg px-3 py-2 text-xs text-white
-  outline-none transition-all
-  focus:border-violet-400
-  placeholder:text-gray-500
-`;
+export const categories = [
+  "Development",
+  "Data Science",
+  "Design",
+  "Business",
+  "AI & Machine Learning",
+  "Personal Growth",
+  "Other",
+];
 
-export const labelClasses = "block text-xs font-medium text-gray-200 mb-2";
+export const durations = [
+  "1 Week",
+  "2 Weeks",
+  "1 Month",
+  "2 Months",
+  "3 Months",
+  "6 Months",
+  "1 Year",
+  "Custom",
+];
 
-export const withAlpha = (hex: string, alpha: number) => {
-  let h = hex.replace("#", "");
-  if (h.length === 3)
-    h = h
-      .split("")
-      .map((c) => c + c)
-      .join("");
-  const a = Math.round(alpha * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return `#${h}${a}`;
+export const states = {
+  0: "new_node",
+  1: "edit_node",
+  2: "edit_roadmap",
 };

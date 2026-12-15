@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { blockDaysAPI, getDateLogs } from "../../../api/dashboard.api";
 import CircleLoader from "../../loaders/CircleLoader";
 import { useQuery } from "@tanstack/react-query";
+import Button from "../../shared/Button";
 
 interface HabitDaySelectorProps {
   monthDashID: string;
@@ -282,28 +283,6 @@ const HabitDaySelector = ({
     }
   };
 
-  // const handleUpdate = async () => {
-  //   setLoading(true);
-  //   try {
-  //     const dates =
-  //       selectionType === "weekdays" ? blockedWeekdays : blockedDates;
-
-  //     await blockDaysAPI(monthDashID, activeTask.taskID, dates, selectionType);
-
-  //     onChange?.({
-  //       type: selectionType,
-  //       blockedWeekdays,
-  //       blockedDates,
-  //     });
-
-  //     handleCancel();
-  //   } catch (error) {
-  //     console.error("Failed to block days:", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const handleCancel = () => {
     setBlockedWeekdays(initialBlockedWeekdays);
     setBlockedDates(initialBlockedDates);
@@ -545,24 +524,19 @@ const HabitDaySelector = ({
 
       {/* Actions */}
       <div className="mt-4 flex items-center justify-end gap-2 border-t border-white/6 pt-3">
-        <button
-          type="button"
-          onClick={handleCancel}
-          className="rounded-lg border border-white/6 bg-white/2 px-3 py-1.5 text-[11px] font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-slate-300"
-        >
+        <Button type="cancel" onClick={handleCancel}>
           Cancel
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          type="default"
           onClick={async () => {
             if (loading) return;
             await handleUpdate();
           }}
-          className="rounded-lg border border-violet-400/25 bg-violet-500/15 px-3.5 py-1.5 text-[11px] font-medium text-violet-300 transition-colors hover:bg-violet-500/20"
         >
           {loading ? <CircleLoader /> : "Update"}
-        </button>
+        </Button>
       </div>
     </div>
   );

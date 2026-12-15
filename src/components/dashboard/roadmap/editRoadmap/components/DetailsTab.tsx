@@ -9,14 +9,15 @@ import {
   accentColors,
   DEFAULT_ACCENT,
   iconOptions,
-  inputClasses,
-  labelClasses,
   type TabName,
 } from "../../roadmap.constants";
 import { useParams } from "react-router-dom";
 import { createRoadmapNodeAPI } from "../../roadmap.api";
 import { roadmapNodeDefault } from "../../roadmap.defaults";
 import { axiosPrivate } from "../../../../../api/axios";
+import Input from "../../../../shared/Input";
+import { inputClasses, labelClasses } from "../../roadmap.styles";
+import Button from "../../../../shared/Button";
 
 const DetailsTab = ({
   activeNode,
@@ -185,33 +186,28 @@ const DetailsTab = ({
   };
 
   return (
-    <div className="w-full min-h-full bg-[#101117] border-l border-white/10 text-white">
+    <div className="w-full h-full bg-[#101117] border-l border-white/10 text-white">
       <div className="h-[calc(100vh-220px)] px-5 py-4 space-y-4 overflow-y-auto">
         {/* Title */}
-        <div>
-          <label className={labelClasses}>
-            Title <span className="text-red-400">*</span>
-          </label>
-          <input
-            type="text"
-            value={activeNode.title}
-            onChange={(e) => onChange({ title: e.target.value })}
-            className={inputClasses}
-            placeholder="Enter milestone title"
-          />
-        </div>
+        <Input
+          label="Title"
+          value={activeNode.title}
+          onChange={(value) => onChange({ title: value })}
+          placeholder="Enter milestone title"
+          required
+          // error={errors.name}
+        />
 
         {/* Description */}
-        <div>
-          <label className={labelClasses}>Description</label>
-          <textarea
-            rows={3}
-            value={activeNode.description}
-            onChange={(e) => onChange({ description: e.target.value })}
-            className={`${inputClasses} resize-y`}
-            placeholder="Describe this milestone..."
-          />
-        </div>
+        <Input
+          type="textarea"
+          label="Description"
+          value={activeNode.description}
+          onChange={(value) => onChange({ description: value })}
+          placeholder="Describe this milestone..."
+          rows={3}
+          maxLength={150}
+        />
 
         {/* Icon picker */}
         <div>
@@ -274,32 +270,6 @@ const DetailsTab = ({
         </div>
 
         {/* Accent color (stored as hex in `accent_color`) */}
-        {/* <div>
-          <label className={labelClasses}>Accent Color</label>
-
-          <div className="relative">
-            <select
-              value={accent}
-              onChange={(e) => onChange({ accent_color: e.target.value })}
-              className={`${inputClasses} appearance-none pl-9 pr-8`}
-            >
-              {accentColors.map((color) => (
-                <option key={color.value} value={color.value}>
-                  {color.name}
-                </option>
-              ))}
-            </select>
-
-            <span
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-sm border border-white/20 pointer-events-none"
-              style={{ backgroundColor: accent }}
-            />
-            <ChevronDown
-              size={14}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-            />
-          </div>
-        </div> */}
         <div>
           <label className={labelClasses}>Accent Color</label>
 
@@ -330,37 +300,30 @@ const DetailsTab = ({
       {/* Footer Actions */}
       {activeNode._id ? (
         <div className="shrink-0 px-3 py-3 border-t border-white/10 bg-[#101117] flex items-center gap-2 p-5">
-          <button
-            type="button"
-            disabled={deleteLoading}
-            className="w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg border border-[#414251] text-xs font-medium text-gray-200 hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400 transition-all"
-            onClick={handleDeleteNode}
-          >
-            <Trash2 size={15} />
-            Delete
-          </button>
+          <Button type="delete" onClick={handleDeleteNode} fullWidth={true}>
+            <span className="flex items-center gap-1">
+              <Trash2 size={12} />
+              {deleteLoading ? "Deleting..." : "Delete"}
+            </span>
+          </Button>
 
           <button
             type="submit"
             disabled={updateLoading}
             onClick={handleUpdateNode}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-linear-to-r from-violet-600 to-purple-600 border border-violet-400/40 text-xs text-white shadow-[0_0_12px_rgba(139,92,246,0.2)] hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-lg px-3.5 py-1.5 font-medium transition-colors border border-violet-500 bg-violet-600 text-white hover:bg-violet-500 text-[11px] flex flex-1 items-center justify-center disabled:cursor-not-allowed"
           >
-            <Pencil size={13} />
-            {loading ? "Updating..." : "Update"}
+            <span className="flex items-center gap-1">
+              <Pencil size={13} />
+              {loading ? "Updating..." : "Update"}
+            </span>
           </button>
         </div>
       ) : (
         <div className="shrink-0 px-3 py-3 border-t border-white/10 bg-[#101117] flex items-center gap-2 p-5">
-          <button
-            // type="submit"
-            // disabled={isSubmitting}
-            onClick={handleCreateNode}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-linear-to-r from-violet-600 to-purple-600 border border-violet-400/40 text-xs text-white shadow-[0_0_12px_rgba(139,92,246,0.2)] hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {/* <Pencil size={13} /> */}
+          <Button type="solid" onClick={handleCreateNode} fullWidth={true}>
             {loading ? "Creating..." : "Create"}
-          </button>
+          </Button>
         </div>
       )}
     </div>

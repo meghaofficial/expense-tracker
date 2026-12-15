@@ -1,12 +1,13 @@
 import { type Dispatch, type SetStateAction } from "react";
 import RoadmapTree from "./RoadmapTree";
 import { Icon } from "@iconify/react";
-import { states } from "../roadmap.utils";
 import type { RoadmapNodeI, RoadmapResponseI } from "../roadmap.types";
 import { statusDotStyles, statusStyles } from "../../../../css";
 import { roadmapNodeDefault } from "../roadmap.defaults";
-import type { TabName } from "../roadmap.constants";
+import { states, type TabName } from "../roadmap.constants";
 import { useNavigate, useParams } from "react-router-dom";
+import Button from "../../../shared/Button";
+import { IoAdd } from "react-icons/io5";
 
 const MidSection = ({
   setActiveNode,
@@ -29,7 +30,7 @@ const MidSection = ({
   const { id } = useParams();
 
   return (
-    <div className="w-full bg-[#101015] pt-4">
+    <div className="w-full bg-[#101015] pt-4 h-full">
       {/* Top Section */}
       <div className="flex items-center justify-between gap-4 px-5 pb-4 border-b border-white/10">
         {/* Icon */}
@@ -104,29 +105,19 @@ const MidSection = ({
         {/* Right Actions */}
         <div className="flex items-center gap-3 shrink-0">
           {(roadmapData?.nodes ?? [])?.length > 0 && (
-            <button
+            <Button
+              type="cancel"
               onClick={() => {
                 setFormStates(states[0]);
                 setActiveTab("Details");
                 setActiveNode(roadmapNodeDefault);
               }}
-              className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
-              title="Add Node"
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span className="text-[12px]">Add Node</span>
-            </button>
+              <span className="flex items-center gap-1">
+                <IoAdd size={14} />
+                Add Node
+              </span>
+            </Button>
           )}
         </div>
       </div>
