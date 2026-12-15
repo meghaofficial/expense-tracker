@@ -14,7 +14,7 @@ const buttonStyles = {
 };
 
 const sizeStyles = {
-  default: "text-[11px]",
+  default: "text-[11.5px]",
   small: "text-sm",
   medium: "text-md",
   large: "text-lg",
